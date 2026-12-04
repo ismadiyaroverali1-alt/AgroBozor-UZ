@@ -141,3 +141,210 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke
 <div class="layout">
 <aside class="sidebar">
   <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>AGRO<span>BOZOR</span><span class="tag">SMART AGRICULTURE</span></div>
+  </div>
+  <nav class="nav">
+    <button class="active" data-page="home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Bosh sahifa</span>
+    </button>
+    <small>SAVDO MARKAZI</small>
+    <button data-page="market">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Mahsulotlar</span>
+    </button>
+    <button data-page="orders">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>Buyurtmalar</span>
+    </button>
+    <button data-page="bids">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Narx takliflari</span>
+    </button>
+    <button data-page="groups">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Guruh xaridi</span>
+    </button>
+    <small>LOGISTIKA VA EKSPORT</small>
+    <button data-page="logistics">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span>Logistika</span>
+    </button>
+    <button data-page="warehouses">
+      <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+      <span>Omborlar</span>
+    </button>
+    <button data-page="export">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>AgroExport</span>
+    </button>
+    <small>AQLLI XIZMATLAR</small>
+    <button data-page="ai">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>AgroAI markazi</span>
+    </button>
+    <button data-page="chat">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Hamjamiyat</span>
+    </button>
+  </nav>
+  <div class="side-foot">AgroBozor UZ Platformasi</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="crumb" id="crumb">Bosh sahifa</div>
+    <div class="user">
+      <span id="userLabel">Mehmon rejimi</span>
+      <div class="avatar" id="avatar">A</div>
+      <button class="btn secondary small" id="authBtn">Kirish</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="page-home">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">YANGI AVLOD AGRO PLATFORMASI</div>
+          <h1>Hosilingizni aqlli boshqaring. Dunyoga olib chiqing.</h1>
+          <p>Fermerlar, xaridorlar va eksport bozorlarini sun'iy intellekt hamda yagona savdo maydonida bog'laymiz.</p>
+          <button class="btn" onclick="showPage('market')">Bozorni ko'rish</button>
+        </div>
+        <div class="hero-stat">
+          <b>AI + EXPORT</b>
+          <span>Bir platformada yangi imkoniyatlar</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong id="statListings">0</strong><span>Faol e'lonlar</span></div>
+        <div class="stat"><strong id="statFarmers">0</strong><span>Fermer profillari</span></div>
+        <div class="stat"><strong id="statOrders">0</strong><span>Buyurtmalar</span></div>
+        <div class="stat"><strong id="statExports">0</strong><span>Eksport so'rovlari</span></div>
+      </div>
+
+      <div class="section-head">
+        <h2>So'nggi mahsulot e'lonlari</h2>
+        <button class="btn small" onclick="openListingModal()">+ Yangi e'lon qo'shish</button>
+      </div>
+      <div class="panel" id="homeListings"></div>
+
+      <div class="grid2" style="margin-top:20px">
+        <div class="panel"><h3>Hududlar kesimi</h3><div id="regionSummary"></div></div>
+        <div class="panel"><h3>Faol fermer xo'jaliklari</h3><div id="farmerCards" class="cards" style="grid-template-columns:1fr"></div></div>
+      </div>
+    </section>
+
+    <section id="page-market" class="hidden">
+      <div class="section-head">
+        <h2>Ulgurji mahsulotlar bozori</h2>
+        <button class="btn" onclick="openListingModal()">+ Mahsulot joylash</button>
+      </div>
+      <div class="toolbar">
+        <input id="marketSearch" placeholder="Mahsulot, fermer yoki viloyat qidirish..." oninput="loadListings()">
+        <select id="marketCategory" onchange="loadListings()">
+          <option value="">Barcha kategoriyalar</option>
+          <option>Meva</option><option>Sabzavot</option><option>Don mahsulotlari</option><option>Boshqa</option>
+        </select>
+        <select id="marketSort" onchange="loadListings()">
+          <option value="new">Yangi e'lonlar</option>
+          <option value="low">Avval arzonlari</option>
+          <option value="high">Avval qimmatlari</option>
+        </select>
+      </div>
+      <div class="panel" id="marketTable"></div>
+    </section>
+
+    <section id="page-orders" class="hidden">
+      <div class="section-head"><h2>Barcha buyurtmalar</h2></div>
+      <div class="panel" id="ordersTable"></div>
+    </section>
+
+    <section id="page-bids" class="hidden">
+      <div class="section-head"><h2>Narx takliflari (Savdolashish)</h2></div>
+      <div class="panel" id="bidsTable"></div>
+    </section>
+
+    <section id="page-groups" class="hidden">
+      <div class="section-head">
+        <h2>Guruh bo'lib ulgurji xarid</h2>
+        <button class="btn" onclick="openGroupModal()">+ Yangi guruh ochish</button>
+      </div>
+      <div class="cards" id="groupsCards"></div>
+    </section>
+
+    <section id="page-logistics" class="hidden">
+      <div class="section-head"><h2>Yuk tashish kalkulyatori</h2></div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Masofa va hajmni kiriting</h3>
+          <form id="logisticsForm">
+            <div class="field"><label>Masofa (km)</label><input name="distance" type="number" min="1" required placeholder="350"></div>
+            <div class="field"><label>Yuk hajmi (tonna)</label><input name="tons" type="number" min="0.1" step="0.1" required placeholder="10"></div>
+            <div class="field"><label>Transport turi</label>
+              <select name="transport">
+                <option value="1800">Oddiy yuk mashinasi (1 800 so'm / tonna-km)</option>
+                <option value="2600">Sovutgichli refrijerator (2 600 so'm / tonna-km)</option>
+                <option value="3200">Xalqaro TIR fura (3 200 so'm / tonna-km)</option>
+              </select>
+            </div>
+            <button class="btn">Xarajatni hisoblash</button>
+          </form>
+        </div>
+        <div id="logisticsResult"><div class="panel empty">Hisoblash uchun chap tarafdagi formani to'ldiring.</div></div>
+      </div>
+    </section>
+
+    <section id="page-warehouses" class="hidden">
+      <div class="section-head">
+        <h2>Sovutgich va logistika omborlari</h2>
+        <button class="btn" onclick="openWarehouseModal()">+ Ombor qo'shish</button>
+      </div>
+      <div class="cards" id="warehousesCards"></div>
+    </section>
+
+    <section id="page-export" class="hidden">
+      <div class="section-head">
+        <h2>Xalqaro eksport so'rovlari</h2>
+        <button class="btn" onclick="openExportModal()">+ Eksport so'rovi qoldirish</button>
+      </div>
+      <div class="cards" id="exportCards"></div>
+    </section>
+
+    <section id="page-ai" class="hidden">
+      <div class="section-head"><h2>AgroAI — Aqlli narx va hosil maslahatchisi</h2></div>
+      <div class="ai-box">
+        <form id="aiForm" class="form-grid">
+          <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma, Pomidor, Gilos"></div>
+          <div class="field"><label>Hudud</label><input name="region" required placeholder="Masalan: Farg'ona, Samarqand"></div>
+          <div class="field wide"><label>Savolingiz yoki tahlil maqsadi</label><textarea name="question" rows="2" placeholder="Eksport narxi, saqlash sharoiti yoki bozor talabi haqida so'rang..."></textarea></div>
+          <div><button class="btn">AI tahlilini olish</button></div>
+        </form>
+        <div id="aiResult"></div>
+      </div>
+    </section>
+
+    <section id="page-chat" class="hidden">
+      <div class="section-head"><h2>Fermerlar va xaridorlar hamjamiyati</h2></div>
+      <div class="panel">
+        <div class="chat-list" id="chatList"></div>
+        <form id="chatForm" class="toolbar" style="margin:0">
+          <input name="message" required placeholder="Xabar yozing...">
+          <button class="btn">Yuborish</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="footer">AgroBozor UZ — O'zbekiston ulgurji qishloq xo'jaligi savdo platformasi</div>
+  </main>
+</div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div id="modalRoot"></div>
+<script src="/app.js"></script>
+</body>
+</html>
+
