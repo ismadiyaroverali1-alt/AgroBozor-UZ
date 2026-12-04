@@ -1,154 +1,137 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroBozor UZ — Ulgurji qishloq xo'jaligi savdo platformasi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://googleapis.com" rel="stylesheet">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroBozor UZ 3.0 — AI & Export</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --green:#166534;
-  --green-hover:#14532d;
-  --deep:#0f291e;
-  --accent:#22c55e;
-  --bg:#f4f6f5;
-  --ink:#111827;
-  --muted:#6b7280;
-  --line:#e5e7eb;
-  --white:#ffffff;
-  --shadow:0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.03);
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0}
-svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+:root{--green:#167447;--deep:#0c3827;--lime:#c8f169;--bg:#f3f7f3;--ink:#14251d;--muted:#718078;--line:#e2ebe4;--white:#fff;--shadow:0 12px 35px #123c2010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:var(--deep);color:#fff;padding:26px 18px;position:sticky;top:0;height:100vh}.brand{font:800 21px Manrope;letter-spacing:-.8px;padding:4px 10px 26px}.brand span{color:var(--lime)}.tag{color:#a9c4b5;font-size:11px;letter-spacing:2px;margin-left:10px}.nav{margin-top:30px;display:grid;gap:7px}.nav button{background:transparent;color:#c7d8ce;text-align:left;padding:12px 13px;border-radius:12px;font-weight:600}.nav button.active,.nav button:hover{background:#ffffff18;color:#fff}.nav small{display:block;color:#84a896;margin:23px 10px 7px;font-size:10px;letter-spacing:1.6px}.side-foot{position:absolute;bottom:24px;left:28px;color:#92b19f;font-size:12px}.main{min-width:0}.topbar{height:76px;background:#ffffffd9;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.crumb{font-weight:800;font-size:15px}.user{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}.avatar{width:36px;height:36px;border-radius:12px;background:#e3f4e9;color:var(--green);display:grid;place-items:center;font-weight:800}.content{padding:30px 34px 60px;max-width:1500px;margin:auto}.hero{background:linear-gradient(110deg,#0d3e2b,#167447 72%,#328b57);border-radius:23px;color:#fff;padding:30px 34px;display:flex;justify-content:space-between;gap:25px;overflow:hidden;position:relative}.hero:after{content:"🌿";font-size:150px;opacity:.14;position:absolute;right:30px;bottom:-40px}.eyebrow{font-size:11px;letter-spacing:2px;color:#c6e7d1;font-weight:800}.hero h1{font:800 clamp(26px,3vw,39px) Manrope;margin:12px 0 9px;max-width:680px}.hero p{color:#d3e8dc;margin:0;max-width:650px;line-height:1.6}.hero .btn{background:var(--lime);color:#183822;margin-top:20px}.hero-stat{z-index:1;align-self:center;background:#ffffff16;border:1px solid #ffffff24;border-radius:17px;padding:18px 22px;min-width:150px}.hero-stat b{font:800 28px Manrope;display:block}.hero-stat span{font-size:12px;color:#d4e8db}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}.stat,.panel,.card{background:var(--white);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:18px}.stat .ico{width:36px;height:36px;border-radius:11px;background:#e9f5ed;display:grid;place-items:center;font-size:18px}.stat strong{font:800 25px Manrope;display:block;margin:12px 0 3px}.stat span{font-size:12px;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px;gap:12px}.section-head h2{font:800 19px Manrope;margin:0}.muted{color:var(--muted);font-size:13px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.panel{padding:20px}.panel h3{margin:0 0 14px;font:800 15px Manrope}.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick{padding:17px;border:1px solid var(--line);border-radius:14px;background:#fbfdfb;cursor:pointer}.quick:hover{border-color:#80bd95;transform:translateY(-1px)}.quick .qico{font-size:23px}.quick b{display:block;margin:9px 0 4px;font-size:13px}.quick span{font-size:11px;color:var(--muted)}.btn{padding:11px 15px;border-radius:11px;background:var(--green);color:white;font-weight:700;font-size:13px}.btn.secondary{background:#eaf4ed;color:var(--green)}.btn.ghost{background:#f2f6f2;color:#41564a}.btn.small{padding:8px 10px;font-size:12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#52645a}.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #dce7de;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none;min-width:0}.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{border-color:#5aab78;box-shadow:0 0 0 3px #5aab7818}.toolbar input{flex:1;min-width:180px}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:#849087;font-size:11px;padding:12px;border-bottom:1px solid var(--line)}.table td{padding:14px 12px;border-bottom:1px solid #edf2ed}.table tr:last-child td{border-bottom:0}.pill{background:#e8f5ec;color:#247347;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}.price{font-weight:800}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:18px}.card .flag{font-size:24px}.card h3{font:800 15px Manrope;margin:10px 0 6px}.card p{font-size:12px;color:var(--muted);line-height:1.5}.card .meta{font-size:12px;margin:10px 0;color:#4e6256}.ai-box{background:linear-gradient(135deg,#eff9ef,#f8fcf4);border:1px solid #d8ebd9;border-radius:15px;padding:18px}.result{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:12px;line-height:1.7;font-size:13px}.notice{padding:12px 14px;background:#fff8e6;border:1px solid #f1e2b8;color:#765c19;border-radius:11px;font-size:12px;line-height:1.5;margin-top:12px}.hidden{display:none!important}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}.wide{grid-column:1/-1}.chat-list{height:240px;overflow:auto;background:#f7faf7;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.msg{padding:9px 11px;background:white;border:1px solid var(--line);border-radius:10px;margin:6px 0;font-size:12px}.msg b{color:var(--green)}.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}.footer{text-align:center;color:#91a096;font-size:11px;margin-top:35px}.toast{position:fixed;bottom:22px;right:22px;background:#173f2c;color:#fff;padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:20;font-size:13px}.modal-bg{position:fixed;inset:0;background:#0c2118a8;display:grid;place-items:center;padding:20px;z-index:30}.modal{background:white;border-radius:18px;padding:23px;width:min(460px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0;font:800 20px Manrope}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:1000px){.layout{grid-template-columns:75px 1fr}.sidebar{padding:20px 10px}.brand{font-size:0;padding:5px}.brand:first-letter{font-size:24px}.tag,.nav small,.nav button span,.side-foot{display:none}.nav button{text-align:center;font-size:18px;padding:13px 5px}.content{padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.layout{display:block}.sidebar{height:auto;position:static;padding:9px 12px}.brand{font-size:17px;padding:5px}.nav{display:flex;overflow:auto;margin:7px 0 0;gap:4px}.nav button{white-space:nowrap;font-size:12px;padding:9px}.nav button span{display:inline}.topbar{height:58px;padding:0 16px}.content{padding:16px}.hero{padding:23px;display:block}.hero-stat{margin-top:18px;width:max-content}.stats{gap:9px}.stat{padding:13px}.grid2,.cards,.quick-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">🌱 AGRO<span>BOZOR</span><div class="tag">SMART AGRICULTURE</div></div>
+  <nav class="nav">
+    <button class="active" data-page="home">⌂ <span> Bosh sahifa</span></button>
+    <small>SAVDO MARKAZI</small>
+    <button data-page="market">🛒 <span> Mahsulotlar</span></button>
+    <button data-page="orders">📦 <span> Buyurtmalar</span></button>
+    <button data-page="logistics">🚚 <span> Logistika</span></button>
+    <button data-page="bids">🤝 <span> Narx takliflari</span></button>
+    <button data-page="groups">👥 <span> Guruh xaridi</span></button>
+    <small>AGRO TEXNOLOGIYA</small>
+    <button data-page="ai">🤖 <span> AgroAI</span></button>
+    <button data-page="export">🌍 <span> AgroExport</span></button>
+    <small>RESURSLAR</small>
+    <button data-page="warehouses">🏬 <span> Omborlar</span></button>
+    <button data-page="chat">💬 <span> Hamjamiyat</span></button>
+  </nav>
+  <div class="side-foot">AgroBozor UZ · v3.0</div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb" id="crumb">Bosh sahifa</div><div class="user"><span id="userLabel">Mehmon rejimi</span><div class="avatar" id="avatar">A</div><button class="btn secondary small" id="authBtn">Kirish</button></div></header>
+<div class="content">
+<section id="page-home">
+  <div class="hero"><div><div class="eyebrow">YANGI AVLOD AGRO PLATFORMASI</div><h1>Hosilingizni aqlli boshqaring. Dunyoga olib chiqing.</h1><p>Fermerlar, xaridorlar va eksport bozorlarini sun'iy intellekt hamda yagona savdo maydonida bog'laymiz.</p><button class="btn" onclick="showPage('market')">Bozorni ko'rish →</button></div><div class="hero-stat"><b>AI + EXPORT</b><span>Bir platformada yangi imkoniyatlar</span></div></div>
+  <div class="stats">
+    <div class="stat"><div class="ico">🌾</div><strong id="sListings">—</strong><span>Faol e'lonlar</span></div>
+    <div class="stat"><div class="ico">🧑‍🌾</div><strong id="sFarmers">—</strong><span>Fermer profillari</span></div>
+    <div class="stat"><div class="ico">📦</div><strong id="sOrders">—</strong><span>Buyurtmalar</span></div>
+    <div class="stat"><div class="ico">🌍</div><strong id="sExports">—</strong><span>Eksport so'rovlari</span></div>
+  </div>
+  <div class="section-head"><h2>Tezkor xizmatlar</h2><span class="muted">Bir necha bosishda boshlang</span></div>
+  <div class="quick-grid">
+    <div class="quick" onclick="showPage('ai')"><div class="qico">🤖</div><b>AI Agro maslahatchi</b><span>Narx va eksport mosligini tahlil qiling</span></div>
+    <div class="quick" onclick="showPage('export')"><div class="qico">🌍</div><b>Xalqaro bozor</b><span>Xaridorlar va eksport so'rovlari</span></div>
+    <div class="quick" onclick="openListingModal()"><div class="qico">➕</div><b>Mahsulot joylash</b><span>Hosilingizni bozorga chiqaring</span></div>
+  </div>
+  <div class="section-head"><h2>Fermerlar hamjamiyati</h2><span class="muted">E'lon joylagan fermerlar</span></div>
+  <div id="farmerCards" class="cards"></div>
+  <div class="section-head"><h2>Hududlar bo'yicha mahsulotlar</h2></div>
+  <div id="regionSummary" class="panel"></div>
+  <div class="section-head"><h2>Yangi mahsulotlar</h2><button class="btn secondary small" onclick="showPage('market')">Barchasi →</button></div>
+  <div id="homeListings" class="panel"></div>
+  <div class="footer">AgroBozor UZ 3.0 · Namoyish ma'lumotlari real savdo yoki eksport kafolati emas.</div>
+</section>
 
-.layout{display:grid;grid-template-columns:255px 1fr;min-height:100vh}
-.sidebar{background:var(--deep);color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:10px;font:800 19px Manrope;letter-spacing:-0.5px;padding:4px 10px 20px;border-bottom:1px solid rgba(255,255,255,0.08)}
-.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center}
-.brand span{color:#86efac}
-.tag{display:block;color:#9ca3af;font-size:10px;font-weight:600;letter-spacing:1.4px;margin-top:2px}
+<section id="page-market" class="hidden">
+  <div class="section-head"><div><h2>AgroBozor — mahsulotlar</h2><div class="muted">Fermer mahsulotlarini qidiring va buyurtma bering.</div></div><button class="btn" onclick="openListingModal()">+ E'lon qo'shish</button></div>
+  <div class="toolbar"><input id="marketSearch" placeholder="Mahsulot, fermer yoki hudud..." oninput="loadListings()"><select id="marketSort" onchange="loadListings()"><option value="new">Yangi e'lonlar</option><option value="low">Arzon narx</option><option value="high">Qimmat narx</option></select></div>
+  <div id="marketTable" class="panel"></div>
+</section>
 
-.nav{margin-top:18px;display:grid;gap:4px;overflow-y:auto}
-.nav button{display:flex;align-items:center;gap:11px;background:transparent;color:#d1d5db;text-align:left;padding:10px 12px;border-radius:9px;font-weight:500;font-size:13.5px;transition:all .15s}
-.nav button svg{color:#9ca3af;transition:color .15s}
-.nav button:hover{background:rgba(255,255,255,0.06);color:#fff}
-.nav button:hover svg{color:#fff}
-.nav button.active{background:var(--green);color:#fff;font-weight:600}
-.nav button.active svg{color:#fff}
-.nav small{display:block;color:#6b7280;margin:18px 12px 6px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
-.side-foot{margin-top:auto;padding:14px 12px 0;border-top:1px solid rgba(255,255,255,0.08);color:#9ca3af;font-size:11.5px}
+<section id="page-orders" class="hidden">
+  <div class="section-head"><div><h2>Buyurtmalar markazi</h2><div class="muted">Buyurtmalar va savdo holati.</div></div><button class="btn secondary" onclick="loadOrders()">Yangilash</button></div>
+  <div class="panel" id="ordersTable"></div>
+  <div class="notice">Buyurtma yuborish hozircha demo jarayon. To'lov tizimi, yetkazib berish integratsiyasi va sotuvchi tasdig'i keyingi bosqichda ulanadi.</div>
+</section>
 
-.main{min-width:0}
-.topbar{height:68px;background:rgba(255,255,255,0.92);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
-.crumb{font-weight:700;font-size:15px;color:var(--ink)}
-.user{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:500}
-.avatar{width:34px;height:34px;border-radius:8px;background:#dcfce7;color:var(--green);display:grid;place-items:center;font-weight:700;font-size:13px}
+<section id="page-logistics" class="hidden">
+  <div class="section-head"><div><h2>🚚 AgroLogistika</h2><div class="muted">Taxminiy yetkazib berish xarajatini hisoblang.</div></div></div>
+  <div class="grid2"><div class="panel"><h3>Logistika kalkulyatori</h3>
+    <form id="logisticsForm"><div class="field"><label>Masofa (km)</label><input name="distance" type="number" min="1" value="100" required></div>
+    <div class="field"><label>Mahsulot miqdori (tonna)</label><input name="tons" type="number" min="0.1" step="0.1" value="5" required></div>
+    <div class="field"><label>Transport turi</label><select name="transport"><option value="700">Oddiy yuk mashinasi</option><option value="1000">Sovutkichli transport</option><option value="500">Katta hajmli transport</option></select></div>
+    <button class="btn">Xarajatni hisoblash</button></form><div id="logisticsResult"></div>
+  </div><div class="panel"><h3>Hisoblash izohi</h3><p class="muted">Namuna tariflar asosida masofa va yuk hajmi bo'yicha soddalashtirilgan hisob-kitob.</p><div class="notice">Natija tashuvchi kompaniyaning rasmiy taklifi emas. Haqiqiy narx yo'nalish, yo'l holati, yoqilg'i, yuk turi, mavsum va tashuvchi shartlariga bog'liq.</div></div></div>
+</section>
 
-.content{padding:28px 32px 60px;max-width:1440px;margin:auto}
-.hero{background:linear-gradient(120deg,#0f291e 0%,#166534 100%);border-radius:16px;color:#fff;padding:32px 36px;display:flex;justify-content:space-between;align-items:center;gap:24px}
-.eyebrow{font-size:11px;letter-spacing:1.6px;color:#86efac;font-weight:700;text-transform:uppercase}
-.hero h1{font:800 clamp(24px,2.8vw,34px) Manrope;margin:10px 0 10px;max-width:640px;letter-spacing:-0.6px;line-height:1.2}
-.hero p{color:#d1fae5;margin:0;max-width:600px;line-height:1.6;font-size:14.5px}
-.hero .btn{background:#ffffff;color:var(--deep);margin-top:20px;display:inline-flex;align-items:center;gap:8px}
-.hero .btn:hover{background:#f0fdf4}
-.hero-stat{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:18px 22px;min-width:190px}
-.hero-stat b{font:800 22px Manrope;display:block;margin-bottom:4px}
-.hero-stat span{font-size:12px;color:#d1fae5}
+<section id="page-bids" class="hidden">
+  <div class="section-head"><div><h2>Kelishuv va narx takliflari</h2><div class="muted">Mahsulot e'loniga muqobil narx taklif qiling.</div></div></div>
+  <div class="grid2"><div class="panel"><h3>Taklif yuborish</h3><form id="bidForm"><div class="field"><label>E'lon ID</label><input name="listing_id" type="number" min="1" required></div><div class="field"><label>Ismingiz / kompaniya</label><input name="bidder" required></div><div class="field"><label>Taklif narxi (so'm/kg)</label><input name="offered_price" type="number" min="1" required></div><div class="field"><label>Izoh</label><textarea name="note" rows="2"></textarea></div><button class="btn">Taklif yuborish</button></form></div><div class="panel"><h3>Oxirgi takliflar</h3><div id="bidsList" class="empty">Yuklanmoqda...</div></div></div>
+</section>
 
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
-.stat,.panel,.card{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.stat{padding:18px 20px}
-.stat .ico{width:36px;height:36px;border-radius:8px;background:#f0fdf4;color:var(--green);border:1px solid #dcfce7;display:grid;place-items:center}
-.stat strong{font:800 24px Manrope;display:block;margin:12px 0 2px;color:var(--ink)}
-.stat span{font-size:12.5px;color:var(--muted)}
+<section id="page-groups" class="hidden">
+  <div class="section-head"><div><h2>AgroHamkor — guruh xaridi</h2><div class="muted">Fermerlar birgalikda xarid qilib, talabni birlashtirishi mumkin.</div></div><button class="btn" onclick="openGroupModal()">+ Guruh ochish</button></div>
+  <div id="groupsGrid" class="cards"></div>
+</section>
 
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px;gap:12px}
-.section-head h2{font:700 18px Manrope;margin:0;letter-spacing:-0.3px}
-.muted{color:var(--muted);font-size:13px}
-.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
-.panel{padding:20px}
-.panel h3{margin:0 0 14px;font:700 15px Manrope;display:flex;align-items:center;gap:8px}
+<section id="page-ai" class="hidden">
+  <div class="section-head"><div><h2>🤖 AgroAI markazi</h2><div class="muted">Fermer uchun raqamli tahlil va qaror qabul qilish yordamchisi.</div></div><span class="pill">AI TOOLS</span></div>
+  <div class="grid2">
+    <div class="panel"><h3>📈 Aqlli narx tahlili</h3><form id="priceForm"><div class="field"><label>Mahsulot</label><select name="product"><option>Olma</option><option>Uzum</option><option>Pomidor</option><option>Piyoz</option><option>Gilos</option><option>Anor</option><option>Kartoshka</option></select></div><div class="field"><label>Hudud</label><input name="region" placeholder="Masalan, Samarqand viloyati"></div><div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="1000"></div><button class="btn">Tahlil qilish →</button></form><div id="priceResult"></div></div>
+    <div class="panel"><h3>🌍 AI Export Match</h3><p class="muted">Mahsulotingizga mos kelishi mumkin bo'lgan xorijiy xaridorlarni demo katalogdan toping.</p><form id="matchForm"><div class="field"><label>Mahsulot nomi</label><input name="product" placeholder="Masalan, Olma" required></div><div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="5000"></div><button class="btn">Mos xaridorlarni topish</button></form><div id="matchResult"></div></div>
+  </div>
+  <div class="section-head"><h2>AgroAI keyingi imkoniyatlari</h2></div>
+  <div class="cards"><div class="card"><div class="flag">🍃</div><h3>Barg tahlili</h3><p>Rasm orqali kasallik alomatlarini dastlabki aniqlash. Agronom tasdig'i zarur.</p><span class="pill">AI API ulanadi</span></div><div class="card"><div class="flag">🌦️</div><h3>Ob-havo ogohlantirishi</h3><p>Hududga mos ob-havo ma'lumotlari va xavf xabarlari.</p><span class="pill">Ob-havo API ulanadi</span></div><div class="card"><div class="flag">🌱</div><h3>Hosil prognozi</h3><p>Ekin turi, maydon va tarixiy ma'lumotlar asosida taxminiy hosil modeli.</p><span class="pill">Ma'lumot yig'iladi</span></div></div>
+  <div class="notice">Narx tahlili hozirgi prototipda platforma e'lonlari yoki namunaviy narxlardan hisoblanadi. Bu jonli bozor prognozi ham, mustaqil AI modeli ham emas.</div>
+</section>
 
-.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.quick{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--white);cursor:pointer;transition:all .15s}
-.quick:hover{border-color:#86efac;box-shadow:var(--shadow)}
-.quick .qico{width:36px;height:36px;border-radius:8px;background:#f0fdf4;color:var(--green);display:grid;place-items:center}
-.quick b{display:block;margin:12px 0 4px;font-size:14px;color:var(--ink)}
-.quick span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+<section id="page-export" class="hidden">
+  <div class="section-head"><div><h2>🌍 AgroExport — xalqaro savdo</h2><div class="muted">Mahsulotni xalqaro xaridorlarga taklif qilish uchun boshlang'ich markaz.</div></div><span class="pill">GLOBAL TRADE</span></div>
+  <div class="hero" style="padding:23px 26px"><div><div class="eyebrow">UZBEKISTAN TO THE WORLD</div><h1 style="font-size:27px">Mahalliy hosil — xalqaro imkoniyat.</h1><p>Xaridor talablarini o'rganing, eksport taklifini yuboring va hujjatlarni tayyorlashni rejalashtiring.</p></div><div class="hero-stat"><b>4 BOZOR</b><span>Namuna xaridor katalogi</span></div></div>
+  <div class="section-head"><h2>Potensial xaridorlar</h2><span class="muted">Demo katalog — tekshirilgan shartnoma emas</span></div><div id="buyersGrid" class="cards"></div>
+  <div class="section-head"><h2>Eksport so'rovi yuborish</h2></div>
+  <div class="panel"><form id="exportForm" class="form-grid">
+    <div class="field"><label>Xaridor / kompaniya</label><input name="buyer_company" required placeholder="Kompaniya nomi"></div>
+    <div class="field"><label>Davlat</label><select name="country"><option>Qozog'iston</option><option>BAA</option><option>Janubiy Koreya</option><option>Rossiya</option><option>Turkiya</option><option>Boshqa</option></select></div>
+    <div class="field"><label>Mahsulot</label><input name="product" required placeholder="Masalan, uzum"></div>
+    <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" required></div>
+    <div class="field"><label>Maqsadli narx (so'm/kg, ixtiyoriy)</label><input name="target_price" type="number" min="0"></div>
+    <div class="field"><label>Aloqa</label><input name="contact" placeholder="Telefon yoki email"></div>
+    <div class="field wide"><label>Qo'shimcha talab / xabar</label><textarea name="message" rows="3"></textarea></div>
+    <div class="wide"><button class="btn">Eksport so'rovini yuborish →</button></div>
+  </form></div>
+  <div class="section-head"><h2>Eksportga tayyorgarlik</h2></div>
+  <div class="cards"><div class="card"><div class="flag">📋</div><h3>Hujjatlar</h3><p>Shartnoma, invoice, qadoqlash ro'yxati va tegishli sertifikat talablarini mahsulot hamda davlat bo'yicha aniqlashtiring.</p></div><div class="card"><div class="flag">🔎</div><h3>Sifat va kelib chiqish</h3><p>Mahsulot sifati, hosil sanasi, kelib chiqishi va kuzatuv ma'lumotlarini tayyorlang.</p></div><div class="card"><div class="flag">🚚</div><h3>Logistika</h3><p>Harorat rejimi, qadoqlash, transport va yetkazib berish shartlarini xaridor bilan kelishing.</p></div></div>
+  <div class="notice">Eksport talablari mamlakat va mahsulotga qarab farq qiladi. Bu sahifa huquqiy yoki bojxona xulosasi bermaydi; amaldagi talablarni vakolatli idora yoki mutaxassis bilan tekshiring.</div>
+</section>
 
-.btn{padding:10px 16px;border-radius:8px;background:var(--green);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
-.btn:hover{background:var(--green-hover)}
-.btn.secondary{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0}
-.btn.secondary:hover{background:#dcfce7}
-.btn.ghost{background:#f3f4f6;color:#374151}
-.btn.ghost:hover{background:#e5e7eb}
-.btn.small{padding:7px 11px;font-size:12px}
+<section id="page-warehouses" class="hidden">
+  <div class="section-head"><div><h2>Omborlar katalogi</h2><div class="muted">Saqlash, sovutish va qadoqlash xizmatlari.</div></div><button class="btn" onclick="openWarehouseModal()">+ Ombor qo'shish</button></div>
+  <div id="warehouseGrid" class="cards"></div>
+</section>
 
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.field{display:grid;gap:6px;margin-bottom:12px}
-.field label{font-size:12px;font-weight:600;color:#374151}
-.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;min-width:0;font-size:13.5px}
-.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(22,101,52,0.1)}
-.toolbar input{flex:1;min-width:200px}
+<section id="page-chat" class="hidden">
+  <div class="section-head"><div><h2>AgroHamjamiyat</h2><div class="muted">Platforma foydalanuvchilari uchun umumiy demo muhokama oynasi.</div></div></div>
+  <div class="panel"><div id="chatList" class="chat-list"></div><form id="chatForm" style="display:flex;gap:8px"><input name="message" placeholder="Xabaringiz..." required style="flex:1;border:1px solid var(--line);border-radius:10px;padding:11px"><button class="btn">Yuborish</button></form></div>
+  <div class="notice">Bu umumiy demo chat. Shaxsiy xabarlar, real vaqtli socket chat va moderatsiya hali ulanmagan. Shaxsiy ma'lumot yubormang.</div>
+</section>
+</div></main></div>
 
-.table-wrap{overflow:auto}
-.table{width:100%;border-collapse:collapse;font-size:13.5px}
-.table th{text-align:left;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:12px;border-bottom:1px solid var(--line);background:#f9fafb}
-.table td{padding:14px 12px;border-bottom:1px solid var(--line)}
-.table tr:last-child td{border-bottom:0}
-.pill{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;display:inline-block}
-.price{font-weight:700;color:var(--ink)}
-
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{padding:20px}
-.card .flag{width:38px;height:38px;border-radius:8px;background:#f0fdf4;color:var(--green);display:grid;place-items:center}
-.card h3{font:700 15.5px Manrope;margin:12px 0 6px}
-.card p{font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0}
-.card .meta{font-size:12.5px;margin:10px 0;color:#374151}
-
-.ai-box{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:20px}
-.result{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin-top:12px;line-height:1.6;font-size:13.5px}
-.notice{padding:12px 14px;background:#f9fafb;border:1px solid var(--line);color:#4b5563;border-radius:8px;font-size:12.5px;line-height:1.5;margin-top:12px}
-.hidden{display:none!important}
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
-.wide{grid-column:1/-1}
-
-.chat-list{height:260px;overflow:auto;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
-.msg{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:13px}
-.msg b{color:var(--green)}
-.empty{padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
-.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:20;font-size:13px;font-weight:500}
-.modal-bg{position:fixed;inset:0;background:rgba(15,41,30,0.6);display:grid;place-items:center;padding:20px;z-index:30;backdrop-filter:blur(2px)}
-.modal{background:#fff;border-radius:14px;padding:24px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1)}
-.modal h2{margin-top:0;font:700 18px Manrope}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-
-@media(max-width:1000px){
-  .layout{grid-template-columns:72px 1fr}
-  .sidebar{padding:18px 10px}
-  .brand{justify-content:center;padding:4px 0 18px}
-  .brand-text,.tag,.nav small,.nav button span,.side-foot{display:none}
-  .nav button{justify-content:center;padding:12px}
-  .content{padding:22px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .cards{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px){
-  .layout{display:block}
-  .sidebar{height:auto;position:static;padding:12px 14px}
-  .brand{justify-content:flex-start;padding:0 0 10px}
-  .brand-text{display:block}
-  .nav{display:flex;overflow:auto;margin:8px 0 0;gap:6px}
-  .nav button{white-space:nowrap;font-size:12.5px;padding:8px 12px}
-  .nav button span{display:inline}
-  .topbar{height:60px;padding:0 16px}
-  .content{padding:16px}
-  .hero{padding:24px;display:block}
-  .hero-stat{margin-top:16px;width:100%}
-  .stats{gap:10px}
-  .grid2,.cards,.quick-grid{grid-template-columns:1fr}
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body></html>
