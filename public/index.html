@@ -1,275 +1,143 @@
-const STORAGE_KEY = "agrobozor_data_v3";
-let token = localStorage.getItem("agro_token") || "";
-let currentUser = JSON.parse(localStorage.getItem("agro_user") || "null");
-
-const defaultData = {
-  listings: [
-    { id: 1, farmer: "Azizbek fermer xo'jaligi", product: "Olma (Golden)", category: "Meva", quantity: 12000, unit: "kg", price: 8500, region: "Toshkent viloyati", description: "Saralangan, eksportbop yangi hosil." },
-    { id: 2, farmer: "Baraka Agro", product: "Uzum (Husayni)", category: "Meva", quantity: 8000, unit: "kg", price: 12000, region: "Samarqand viloyati", description: "Sovutgichda saqlangan sara uzum." },
-    { id: 3, farmer: "Yangi Hayot", product: "Pomidor (Pushti)", category: "Sabzavot", quantity: 5000, unit: "kg", price: 6500, region: "Farg'ona viloyati", description: "Issiqxonada yetishtirilgan." },
-    { id: 4, farmer: "Zamin fermer", product: "Piyoz", category: "Sabzavot", quantity: 15000, unit: "kg", price: 3200, region: "Andijon viloyati", description: "Ulgurji xarid uchun tayyor." }
-  ],
-  orders: [
-    { id: 101, product: "Olma (Golden)", buyer_name: "MegaMarket Ulgurji", buyer_contact: "+998 90 123 45 67", quantity: 1500, total: 12750000, status: "Tasdiqlangan", date: "Bugun" }
-  ],
-  bids: [
-    { id: 201, product: "Uzum (Husayni)", bidder: "ExportTrade LLC", offered_price: 11200, note: "5 tonna olsak shu narxda kelishamizmi?", date: "Bugun" }
-  ],
-  groups: [
-    { id: 301, title: "Birgalikda organik o'g'it xaridi", product: "Organik o'g'it", target_quantity: 10000, current_quantity: 4500, region: "Jizzax viloyati", organizer: "AgroHamkor guruhi" },
-    { id: 302, title: "Ulgurji qadoqlash qutilari", product: "Yog'och yashik (20 kg)", target_quantity: 5000, current_quantity: 3200, region: "Farg'ona viloyati", organizer: "Vodiy Bog'bonlari" }
-  ],
-  warehouses: [
-    { id: 401, name: "Samarqand Agro Sovutgich", region: "Samarqand viloyati", capacity: "500 tonna", services: "Sovutish (-2°C...+4°C), saralash", contact: "+998 90 000 00 01" },
-    { id: 402, name: "Toshkent Logistika Markazi", region: "Toshkent viloyati", capacity: "800 tonna", services: "Sovutish, eksport qadoqlash", contact: "+998 90 000 00 02" }
-  ],
-  exports: [
-    { id: 501, buyer_company: "FreshImport KZ", country: "Qozog'iston", product: "Pomidor va Bodring", quantity: 20000, target_price: 7500, contact: "+7 701 555 44 33", message: "Haftalik muntazam yetkazib berish kerak." },
-    { id: 502, buyer_company: "GulfFruits Trading", country: "BAA (Dubay)", product: "Gilos va O'rik", quantity: 10000, target_price: 28000, contact: "import@gulffruits.ae", message: "Avia yuk tashish uchun saralangan mahsulot." }
-  ],
-  messages: [
-    { sender: "Azizbek fermer", message: "Assalomu alaykum! Toshkentda olma narxi bugun 8 500 so'mdan ketmoqda.", time: "10:15" },
-    { sender: "Baraka Agro", message: "Samarqanddan Qozog'istonga fura ketayapti, yuk qo'shadiganlar bormi?", time: "10:42" }
-  ]
-};
-
-function getStore() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
-    return JSON.parse(JSON.stringify(defaultData));
-  }
-  return JSON.parse(saved);
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroBozor UZ — Ulgurji qishloq xo'jaligi savdo platformasi</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#166534;--green-hover:#14532d;--deep:#0f291e;--accent:#22c55e;
+  --bg:#f4f6f5;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--white:#ffffff;
+  --shadow:0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.03);
 }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
-function saveStore(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+.layout{display:grid;grid-template-columns:255px 1fr;min-height:100vh}
+.sidebar{background:var(--deep);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;font:800 19px Manrope;letter-spacing:-0.5px;padding:4px 10px 18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center}
+.brand span{color:#86efac}
+.tag{display:block;color:#9ca3af;font-size:10px;font-weight:600;letter-spacing:1.3px;margin-top:2px}
+
+.nav{margin-top:14px;display:grid;gap:3px;overflow-y:auto;padding-right:2px}
+.nav button{display:flex;align-items:center;gap:11px;background:transparent;color:#d1d5db;text-align:left;padding:10px 12px;border-radius:9px;font-weight:500;font-size:13.5px;transition:all .15s}
+.nav button svg{color:#9ca3af;transition:color .15s}
+.nav button:hover{background:rgba(255,255,255,0.07);color:#fff}
+.nav button:hover svg{color:#fff}
+.nav button.active{background:var(--green);color:#fff;font-weight:600}
+.nav button.active svg{color:#fff}
+.nav small{display:block;color:#6b7280;margin:14px 12px 5px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.side-foot{margin-top:auto;padding:12px 12px 0;border-top:1px solid rgba(255,255,255,0.08);color:#9ca3af;font-size:11.5px}
+
+.main{min-width:0}
+.topbar{height:66px;background:rgba(255,255,255,0.94);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.crumb{font-weight:700;font-size:15px;color:var(--ink)}
+.user{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:500}
+.avatar{width:34px;height:34px;border-radius:8px;background:#dcfce7;color:var(--green);display:grid;place-items:center;font-weight:700;font-size:13px}
+
+.content{padding:26px 32px 60px;max-width:1440px;margin:auto}
+.hero{background:linear-gradient(120deg,#0f291e 0%,#166534 100%);border-radius:16px;color:#fff;padding:30px 34px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;color:#86efac;font-weight:700;text-transform:uppercase}
+.hero h1{font:800 clamp(24px,2.8vw,34px) Manrope;margin:10px 0;max-width:640px;letter-spacing:-0.6px;line-height:1.2}
+.hero p{color:#d1fae5;margin:0;max-width:600px;line-height:1.6;font-size:14.5px}
+.hero .btn{background:#ffffff;color:var(--deep);margin-top:18px;display:inline-flex;align-items:center;gap:8px}
+.hero .btn:hover{background:#f0fdf4}
+.hero-stat{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:18px 22px;min-width:190px}
+.hero-stat b{font:800 22px Manrope;display:block;margin-bottom:4px}
+.hero-stat span{font-size:12px;color:#d1fae5}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat,.panel,.card{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.stat{padding:18px 20px}
+.stat .ico{width:36px;height:36px;border-radius:8px;background:#f0fdf4;color:var(--green);border:1px solid #dcfce7;display:grid;place-items:center}
+.stat strong{font:800 24px Manrope;display:block;margin:12px 0 2px;color:var(--ink)}
+.stat span{font-size:12.5px;color:var(--muted)}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px;gap:12px}
+.section-head h2{font:700 18px Manrope;margin:0;letter-spacing:-0.3px}
+.muted{color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.panel{padding:20px}
+.panel h3{margin:0 0 14px;font:700 15px Manrope;display:flex;align-items:center;gap:8px}
+
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--white);cursor:pointer;transition:all .15s}
+.quick:hover{border-color:#86efac;box-shadow:var(--shadow)}
+.quick .qico{width:36px;height:36px;border-radius:8px;background:#f0fdf4;color:var(--green);display:grid;place-items:center}
+.quick b{display:block;margin:12px 0 4px;font-size:14px;color:var(--ink)}
+.quick span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+
+.btn{padding:10px 16px;border-radius:8px;background:var(--green);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.btn:hover{background:var(--green-hover)}
+.btn.secondary{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0}
+.btn.secondary:hover{background:#dcfce7}
+.btn.ghost{background:#f3f4f6;color:#374151}
+.btn.ghost:hover{background:#e5e7eb}
+.btn.small{padding:7px 11px;font-size:12px}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:600;color:#374151}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;min-width:0;font-size:13.5px}
+.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(22,101,52,0.1)}
+.toolbar input{flex:1;min-width:200px}
+
+.table-wrap{overflow:auto}
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{text-align:left;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:12px;border-bottom:1px solid var(--line);background:#f9fafb}
+.table td{padding:14px 12px;border-bottom:1px solid var(--line)}
+.table tr:last-child td{border-bottom:0}
+.pill{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;display:inline-block}
+.price{font-weight:700;color:var(--ink)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{padding:20px}
+.card .flag{width:38px;height:38px;border-radius:8px;background:#f0fdf4;color:var(--green);display:grid;place-items:center}
+.card h3{font:700 15.5px Manrope;margin:12px 0 6px}
+.card p{font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0}
+.card .meta{font-size:12.5px;margin:10px 0;color:#374151}
+
+.ai-box{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:20px}
+.result{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin-top:12px;line-height:1.6;font-size:13.5px}
+.notice{padding:12px 14px;background:#f9fafb;border:1px solid var(--line);color:#4b5563;border-radius:8px;font-size:12.5px;line-height:1.5;margin-top:12px}
+.hidden{display:none!important}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
+.wide{grid-column:1/-1}
+
+.chat-list{height:260px;overflow:auto;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.msg{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:13px}
+.msg b{color:var(--green)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
+.footer{text-align:center;color:#9ca3af;font-size:12px;margin-top:36px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:20;font-size:13px;font-weight:500}
+.modal-bg{position:fixed;inset:0;background:rgba(17,24,39,0.55);display:grid;place-items:center;padding:20px;z-index:30;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:14px;padding:24px;width:min(470px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 40px rgba(0,0,0,0.18)}
+.modal h2{margin-top:0;font:700 19px Manrope}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+@media(max-width:1000px){
+  .layout{grid-template-columns:72px 1fr}.sidebar{padding:18px 10px}
+  .brand{justify-content:center;padding:6px 0 18px}.brand>div,.tag,.nav small,.nav button span,.side-foot{display:none}
+  .nav button{justify-content:center;padding:12px}.content{padding:20px}
+  .stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}
 }
-
-const $ = s => document.querySelector(s);
-const money = n => new Intl.NumberFormat("uz-UZ").format(Math.round(Number(n) || 0)) + " so'm";
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-function toast(t) {
-  const el = $("#toast");
-  el.textContent = t;
-  el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 2800);
+@media(max-width:650px){
+  .layout{display:block}.sidebar{height:auto;position:static;padding:10px 12px}
+  .brand{justify-content:flex-start;padding:4px}.brand>div{display:block}
+  .nav{display:flex;overflow:auto;margin:8px 0 0;gap:4px}.nav button{white-space:nowrap;padding:8px 12px}.nav button span{display:inline}
+  .topbar{height:58px;padding:0 16px}.content{padding:16px}.hero{padding:22px;display:block}
+  .hero-stat{margin-top:16px;width:max-content}.stats{gap:10px}.stat{padding:14px}
+  .grid2,.cards,.quick-grid,.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}
 }
-
-function showPage(name) {
-  document.querySelectorAll("main section[id^=page-]").forEach(x => x.classList.add("hidden"));
-  const target = $("#page-" + name);
-  if (target) target.classList.remove("hidden");
-  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.page === name));
-  const labels = {
-    home: "Bosh sahifa", market: "Mahsulotlar bozori", orders: "Buyurtmalar",
-    logistics: "Logistika kalkulyatori", bids: "Narx takliflari", groups: "Guruh xaridi",
-    ai: "AgroAI markazi", export: "AgroExport", warehouses: "Omborlar", chat: "Hamjamiyat"
-  };
-  $("#crumb").textContent = labels[name] || "AgroBozor";
-  if (name === "home") loadDashboard();
-  if (name === "market") loadListings();
-  if (name === "orders") loadOrders();
-  if (name === "bids") loadBids();
-  if (name === "groups") loadGroups();
-  if (name === "export") loadExports();
-  if (name === "warehouses") loadWarehouses();
-  if (name === "chat") loadChat();
-}
-
-document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
-
-function updateUser() {
-  $("#userLabel").textContent = currentUser ? `${currentUser.name} (${currentUser.region || "O'zbekiston"})` : "Mehmon rejimi";
-  $("#avatar").textContent = currentUser ? currentUser.name[0].toUpperCase() : "A";
-  $("#authBtn").textContent = currentUser ? "Chiqish" : "Kirish";
-}
-
-$("#authBtn").onclick = () => currentUser ? logout() : openAuthModal();
-
-function logout() {
-  token = "";
-  currentUser = null;
-  localStorage.removeItem("agro_token");
-  localStorage.removeItem("agro_user");
-  updateUser();
-  toast("Hisobdan chiqildi");
-}
-
-function modal(html) {
-  $("#modalRoot").innerHTML = `<div class="modal-bg" id="modalBg"><div class="modal">${html}</div></div>`;
-  $("#modalBg").addEventListener("click", e => { if (e.target.id === "modalBg") closeModal(); });
-}
-
-function closeModal() {
-  $("#modalRoot").innerHTML = "";
-}
-function openAuthModal() {
-  modal(`<h2>AgroBozor hisobiga kirish</h2>
-    <div class="field"><label>Amal</label><select id="authMode"><option value="login">Kirish</option><option value="register">Ro'yxatdan o'tish</option></select></div>
-    <form id="authForm">
-      <div id="registerFields" class="hidden">
-        <div class="field"><label>Ism / Xo'jalik nomi</label><input name="name" placeholder="Masalan: Azizbek fermer"></div>
-        <div class="field"><label>Hudud</label><input name="region" placeholder="Masalan: Samarqand viloyati"></div>
-        <div class="field"><label>Rol</label><select name="role"><option value="farmer">Fermer (Sotuvchi)</option><option value="buyer">Xaridor / Eksportyor</option></select></div>
-      </div>
-      <div class="field"><label>Email</label><input name="email" type="email" required placeholder="email@example.com"></div>
-      <div class="field"><label>Parol</label><input name="password" type="password" minlength="4" required placeholder="Kamida 4 belgi"></div>
-      <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">Davom etish</button></div>
-    </form>`);
-  $("#authMode").onchange = e => $("#registerFields").classList.toggle("hidden", e.target.value !== "register");
-  $("#authForm").onsubmit = e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const name = f.name || f.email.split("@")[0];
-    currentUser = { id: Date.now(), name, email: f.email, region: f.region || "O'zbekiston", role: f.role || "farmer" };
-    token = "local_" + Date.now();
-    localStorage.setItem("agro_token", token);
-    localStorage.setItem("agro_user", JSON.stringify(currentUser));
-    updateUser(); closeModal(); toast("Xush kelibsiz, " + currentUser.name);
-  };
-}
-
-function openListingModal() {
-  modal(`<h2>Yangi mahsulot e'loni</h2>
-    <form id="listingForm">
-      <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma, Gilos, Kartoshka"></div>
-      <div class="form-grid">
-        <div class="field"><label>Kategoriya</label><select name="category"><option>Meva</option><option>Sabzavot</option><option>Don mahsulotlari</option><option>Boshqa</option></select></div>
-        <div class="field"><label>Hudud</label><input name="region" required value="${esc(currentUser?.region || '')}" placeholder="Viloyat"></div>
-        <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" required placeholder="5000"></div>
-        <div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required placeholder="8500"></div>
-      </div>
-      <div class="field"><label>Qo'shimcha izoh</label><textarea name="description" rows="2" placeholder="Sifati, navi, qadoqlash..."></textarea></div>
-      <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">E'lonni joylash</button></div>
-    </form>`);
-  $("#listingForm").onsubmit = e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const store = getStore();
-    store.listings.unshift({
-      id: Date.now(),
-      farmer: currentUser ? currentUser.name : "Mahalliy fermer",
-      product: f.product, category: f.category,
-      quantity: Number(f.quantity), unit: "kg", price: Number(f.price),
-      region: f.region, description: f.description || "Yangi hosil."
-    });
-    saveStore(store); closeModal(); toast("E'lon muvaffaqiyatli qo'shildi!");
-    loadDashboard(); loadListings();
-  };
-}
-
-function loadDashboard() {
-  const s = getStore();
-  $("#statListings").textContent = s.listings.length;
-  $("#statFarmers").textContent = new Set(s.listings.map(x => x.farmer)).size;
-  $("#statOrders").textContent = s.orders.length;
-  $("#statExports").textContent = s.exports.length;
-  $("#homeListings").innerHTML = tableListings(s.listings.slice(0, 5));
-
-  const grouped = {};
-  s.listings.forEach(x => { const r = x.region || "Boshqa"; grouped[r] = (grouped[r] || 0) + 1; });
-  $("#regionSummary").innerHTML = Object.entries(grouped).map(([r, n]) =>
-    `<span class="pill" style="margin:4px">${esc(r)} · ${n} ta e'lon</span>`
-  ).join("") || '<div class="empty">Hududlar bo\'yicha ma\'lumot yo\'q.</div>';
-
-  const farmers = {};
-  s.listings.forEach(x => {
-    if (!farmers[x.farmer]) farmers[x.farmer] = { region: x.region, count: 0, products: [] };
-    farmers[x.farmer].count++; farmers[x.farmer].products.push(x.product);
-  });
-  $("#farmerCards").innerHTML = Object.entries(farmers).slice(0, 4).map(([name, v]) =>
-    `<div class="card" style="padding:14px"><b>${esc(name)}</b><div class="muted">${esc(v.region)} · ${v.count} ta e'lon (${esc([...new Set(v.products)].join(", "))})</div></div>`
-  ).join("") || '<div class="empty">Fermerlar topilmadi.</div>';
-}
-
-function loadListings() {
-  const s = getStore();
-  const q = ($("#marketSearch")?.value || "").toLowerCase().trim();
-  const cat = $("#marketCategory")?.value || "";
-  const sort = $("#marketSort")?.value || "new";
-  let list = s.listings.filter(x => {
-    const matchQ = !q || [x.product, x.farmer, x.region].some(v => String(v).toLowerCase().includes(q));
-    const matchCat = !cat || x.category === cat;
-    return matchQ && matchCat;
-  });
-  if (sort === "low") list.sort((a, b) => a.price - b.price);
-  if (sort === "high") list.sort((a, b) => b.price - a.price);
-  $("#marketTable").innerHTML = tableListings(list);
-}
-
-function tableListings(d) {
-  if (!d.length) return '<div class="empty">Hozircha mos e\'lon topilmadi.</div>';
-  return `<div class="table-wrap"><table class="table"><thead><tr><th>MAHSULOT</th><th>FERMER / HUDUD</th><th>MIQDOR</th><th>NARX</th><th>AMAL</th></tr></thead><tbody>
-    ${d.map(x => `<tr>
-      <td><b>${esc(x.product)}</b><div class="muted">${esc(x.category)}</div></td>
-      <td>${esc(x.farmer)}<div class="muted">${esc(x.region)}</div></td>
-      <td>${new Intl.NumberFormat("uz-UZ").format(x.quantity)} ${esc(x.unit)}</td>
-      <td class="price">${money(x.price)}</td>
-      <td>
-        <button class="btn small" onclick="orderItem(${x.id})">Buyurtma</button>
-        <button class="btn secondary small" onclick="bidItem(${x.id})">Taklif</button>
-      </td>
-    </tr>`).join("")}
-  </tbody></table></div>`;
-}
-
-function orderItem(id) {
-  const s = getStore();
-  const item = s.listings.find(x => x.id === id);
-  if (!item) return;
-  modal(`<h2>${esc(item.product)} — Buyurtma berish</h2>
-    <form id="orderForm">
-      <div class="field"><label>Mavjud hajm: ${item.quantity} kg | Narx: ${money(item.price)}</label></div>
-      <div class="field"><label>Buyurtma miqdori (kg)</label><input name="quantity" type="number" min="1" max="${item.quantity}" required placeholder="1000"></div>
-      <div class="field"><label>Xaridor ismi / Kompaniya</label><input name="buyer_name" required value="${esc(currentUser?.name || '')}" placeholder="Ismingiz"></div>
-      <div class="field"><label>Telefon raqam</label><input name="buyer_contact" required placeholder="+998 90 123 45 67"></div>
-      <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">Buyurtmani tasdiqlash</button></div>
-    </form>`);
-  $("#orderForm").onsubmit = e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const qty = Number(f.quantity);
-    if (qty > item.quantity) return toast("Mavjud miqdordan ko'p kiritdingiz!");
-    item.quantity -= qty;
-    s.orders.unshift({
-      id: Date.now(), product: item.product, buyer_name: f.buyer_name,
-      buyer_contact: f.buyer_contact, quantity: qty, total: qty * item.price,
-      status: "Yangi buyurtma", date: new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })
-    });
-    saveStore(s); closeModal(); toast("Buyurtma qabul qilindi!");
-    loadDashboard(); loadListings();
-  };
-}
-
-function bidItem(id) {
-  const s = getStore();
-  const item = s.listings.find(x => x.id === id);
-  if (!item) return;
-  modal(`<h2>${esc(item.product)} — Narx taklif qilish</h2>
-    <form id="bidForm">
-      <div class="field"><label>Hozirgi narx: ${money(item.price)}</label></div>
-      <div class="field"><label>Sizning taklif narxingiz (so'm/kg)</label><input name="offered_price" type="number" min="1" required placeholder="${Math.round(item.price * 0.9)}"></div>
-      <div class="field"><label>Izoh</label><input name="note" required placeholder="Masalan: 3 tonna naqd olamiz"></div>
-      <div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">Taklif yuborish</button></div>
-    </form>`);
-  $("#bidForm").onsubmit = e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    s.bids.unshift({
-      id: Date.now(), product: item.product,
-      bidder: currentUser ? currentUser.name : "Ulgurji xaridor",
-      offered_price: Number(f.offered_price), note: f.note, date: "Hozirgina"
-    });
-    saveStore(s); closeModal(); toast("Narx taklifingiz yuborildi!");
-  };
-}
-
-function loadOrders() {
-  const d = getStore().orders;
-  $("#ordersTable").innerHTML = d.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>MAHSULOT</th><th>XARIDOR</th><th>MIQDOR</th><th>JAMI SUMMA</th><th>HOLAT</th></tr></thead><tbody>
-    ${d.map(x => `<tr><td><b>${esc(x.product)}</b><div class="muted">${esc(x.date)}</div></td><td>${esc(x.buyer_name)}<div class="muted">${esc(x.buyer_contact)}</div></td><td>${x.quantity} kg</td><td class="price">${money(x.total)}</td><td><span class="pill">${esc(x.status)}</span></td></tr>`).join("")}
-  </tbody></table></div>` : '<div class="empty">Hozircha buyurtmalar yo\'q.</div>';
-}
-
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">
