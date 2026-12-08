@@ -184,8 +184,8 @@ $("#aiChatForm")?.addEventListener("submit", async e => {
   const loadId = "ai-load-" + Date.now();
   box.innerHTML += `
     <div style="display:flex;justify-content:flex-start;margin:8px 0">
-      <div id="${loadId}" style="max-width:80%;background:#fff;border:1px solid #bbf7d0;color:var(--ink);padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
-        <b style="color:var(--green)">🤖 AgroAI:</b> <i>Javob yozilmoqda...</i>
+      <div id="${loadId}" style="max-width:82%;background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:12px 16px;border-radius:12px 12px 12px 4px;line-height:1.6;font-size:13.5px">
+        <b style="color:#34d399">AgroAI:</b> <i style="color:#94a3b8">Tahlil qilinmoqda...</i>
       </div>
     </div>`;
   box.scrollTop = box.scrollHeight;
@@ -194,7 +194,8 @@ $("#aiChatForm")?.addEventListener("submit", async e => {
     const r = await api("/api/agroai/chat", { method: "POST", body: JSON.stringify({ message: text, history: aiHistory }) });
     aiHistory.push({ role: "user", text }, { role: "ai", text: r.reply });
     const formatted = esc(r.reply).replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
-    document.getElementById(loadId).innerHTML = `<b style="color:var(--green)">🤖 AgroAI:</b><br>${formatted}`;
+    document.getElementById(loadId).innerHTML = `<b style="color:#34d399">AgroAI:</b><br>${formatted}`;
+
   } catch (err) {
     document.getElementById(loadId).innerHTML = `<b style="color:#dc2626">Xatolik:</b> ${esc(err.message)}`;
   } finally {
