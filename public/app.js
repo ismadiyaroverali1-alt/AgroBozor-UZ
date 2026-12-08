@@ -79,16 +79,28 @@ $("#aiChatForm")?.addEventListener("submit", async e => {
   inp.value = "";
   inp.disabled = true;
   btn.disabled = true;
-  box.innerHTML += `<div class="msg" style="margin-left:40px;background:#fff"><b>👤 Siz:</b><br>${esc(text)}</div>`;
+
+  box.innerHTML += `
+    <div style="display:flex;justify-content:flex-end;margin:8px 0">
+      <div style="max-width:75%;background:var(--green);color:#fff;padding:11px 15px;border-radius:16px 16px 4px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,0.08)">
+        ${esc(text)}
+      </div>
+    </div>`;
+
   const loadId = "ai-load-" + Date.now();
-  box.innerHTML += `<div id="${loadId}" class="msg" style="background:#f0fdf4;border-color:#bbf7d0"><b>🤖 AgroAI:</b> <i>Javob yozilmoqda...</i></div>`;
+  box.innerHTML += `
+    <div style="display:flex;justify-content:flex-start;margin:8px 0">
+      <div id="${loadId}" style="max-width:80%;background:#fff;border:1px solid #bbf7d0;color:var(--ink);padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,0.04)">
+        <b style="color:var(--green)">🤖 AgroAI:</b> <i>Javob yozilmoqda...</i>
+      </div>
+    </div>`;
   box.scrollTop = box.scrollHeight;
 
   try {
     const r = await api("/api/agroai/chat", { method: "POST", body: JSON.stringify({ message: text, history: aiHistory }) });
     aiHistory.push({ role: "user", text }, { role: "ai", text: r.reply });
     const formatted = esc(r.reply).replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
-    document.getElementById(loadId).innerHTML = `<b>🤖 AgroAI:</b><br>${formatted}`;
+    document.getElementById(loadId).innerHTML = `<b style="color:var(--green)">🤖 AgroAI:</b><br>${formatted}`;
   } catch (err) {
     document.getElementById(loadId).innerHTML = `<b style="color:#dc2626">Xatolik:</b> ${esc(err.message)}`;
   } finally {
