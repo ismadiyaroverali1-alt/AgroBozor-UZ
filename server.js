@@ -137,7 +137,8 @@ async function askGemini(prompt, expectJson = false) {
   const key = (process.env.GEMINI_API_KEY || "").trim();
   if (!key) throw new Error("GEMINI_API_KEY kiritilmagan.");
 
-   const models = ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+  const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+ 
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
