@@ -25,52 +25,102 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
 function updateUser(){
   if(currentUser){
     const roleName = currentUser.role === "buyer" ? "Xaridor" : "Fermer";
-    $("#userLabel").innerHTML = `<b>${esc(currentUser.name)}</b> <span class="pill" style="margin-left:6px">${roleName}</span>`;
+    const title = currentUser.company ? `${currentUser.name} (${currentUser.company})` : currentUser.name;
+    $("#userLabel").innerHTML = `<span style="cursor:pointer;text-decoration:underline dotted" onclick="openProfileModal()" title="Shaxsiy profilni ko'rish"><b>${esc(title)}</b></span> <span class="pill" style="margin-left:6px">${roleName}</span>`;
     $("#avatar").textContent = currentUser.name[0].toUpperCase();
+    $("#avatar").style.cursor = "pointer";
+    $("#avatar").onclick = () => openProfileModal();
     $("#authBtn").textContent = "Chiqish";
   } else {
     $("#userLabel").textContent = "Mehmon rejimi";
     $("#avatar").textContent = "A";
+    $("#avatar").onclick = null;
     $("#authBtn").textContent = "Kirish";
   }
 }
 $("#authBtn").onclick=()=> currentUser?logout():openAuthModal();
 function logout(){token="";currentUser=null;localStorage.removeItem("agro_token");localStorage.removeItem("agro_user");updateUser();toast("Hisobdan chiqildi");}
-function modal(html){$("#modalRoot").innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal">${html}</div></div>`;$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()})}
+function modal(html){$("#modalRoot").innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal" style="width:min(540px,100%);max-height:92vh;overflow-y:auto">${html}</div></div>`;$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()})}
 function closeModal(){$("#modalRoot").innerHTML=""}
+
+function openProfileModal(){
+  if(!currentUser) return openAuthModal();
+  const roleName = currentUser.role === "buyer" ? "Ulgurji xaridor / Kompaniya" : "Fermer xo'jaligi / Ishlab chiqaruvchi";
+  modal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 style="margin:0">Shaxsiy B2B Profil</h2>
+      <span class="pill">${roleName}</span>
+    </div>
+    <div class="ai-box" style="padding:16px;display:grid;gap:10px">
+      <div><small class="muted">MAS'UL SHAXS</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.name)}</div></div>
+      <div><small class="muted">XO'JALIK / KOMPANIYA NOMI</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.company || "Ko'rsatilmagan")}</div></div>
+      <div class="form-grid">
+        <div><small class="muted">TELEFON RAQAM</small><div style="font-weight:600;margin-top:2px;color:#34d399">${esc(currentUser.phone || "Ko'rsatilmagan")}</div></div>
+        <div><small class="muted">HUDUD</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.region || "Ko'rsatilmagan")}</div></div>
+      </div>
+      <div><small class="muted">ASOSIY YO'NALISH</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.specialty || "Umumiy qishloq xo'jaligi")}</div></div>
+      <div><small class="muted">ELEKTRON POCHTA</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.email)}</div></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" onclick="closeModal()">Yopish</button>
+      <button type="button" class="btn" onclick="closeModal();openListingModal()">+ Yangi e'lon joylash</button>
+    </div>
+  `);
+}
+
 function openAuthModal(defaultMode="login"){
   const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}">${r}</option>`).join("");
   modal(`
-    <h2>AgroBozor hisobiga kirish</h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
-      <button type="button" id="tabLogin" class="btn">Kirish</button>
+    <h2>AgroBozor B2B Hisobiga Kirish</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <button type="button" id="tabLogin" class="btn">Tizimga kirish</button>
       <button type="button" id="tabRegister" class="btn ghost">Ro'yxatdan o'tish</button>
     </div>
     <form id="authForm">
       <input type="hidden" id="authMode" value="${defaultMode}">
       <div id="registerFields" class="${defaultMode==='register'?'':'hidden'}">
-        <div class="field"><label>Ism va familiya (yoki xo'jalik nomi)</label><input name="name" id="regName" placeholder="Masalan: Akmal Fermer"></div>
         <div class="form-grid">
-          <div class="field"><label>Kim sifatida kirasiz?</label><select name="role"><option value="farmer">Fermer / Sotuvchi</option><option value="buyer">Ulgurji xaridor</option></select></div>
-          <div class="field"><label>Hududingiz</label><select name="region">${regions}</select></div>
+          <div class="field"><label>Ism va familiya *</label><input name="name" id="regName" placeholder="Akmal Karimov"></div>
+          <div class="field"><label>Telefon raqam *</label><input name="phone" id="regPhone" type="tel" placeholder="+998 90 123 45 67"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Xo'jalik / Kompaniya nomi</label><input name="company" placeholder="Masalan: Bog'iston F/X yoki AgroTrade MCHJ"></div>
+          <div class="field"><label>Maqomingiz *</label><select name="role"><option value="farmer">Fermer / Sotuvchi</option><option value="buyer">Ulgurji xaridor / Eksportyor</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Hudud *</label><select name="region">${regions}</select></div>
+          <div class="field"><label>Asosiy yo'nalish</label><select name="specialty"><option>Meva-sabzavot yetishtirish</option><option>Bog'dorchilik va uzumchilik</option><option>Issiqxona xo'jaligi</option><option>Poliz va don ekinlari</option><option>Ulgurji xarid va savdo</option><option>Eksport va logistika</option></select></div>
         </div>
       </div>
-      <div class="field"><label>Email manzil</label><input name="email" type="email" required placeholder="misol@mail.uz"></div>
-      <div class="field"><label>Parol (kamida 8 ta belgi)</label><input name="password" type="password" minlength="8" required placeholder="••••••••"></div>
+      <div class="field"><label>Email manzil *</label><input name="email" type="email" required placeholder="kompaniya@agro.uz"></div>
+      <div class="field">
+        <label>Parol (kamida 8 ta belgi) *</label>
+        <div style="display:flex;gap:6px">
+          <input name="password" id="authPassInput" type="password" minlength="8" required placeholder="••••••••" style="flex:1">
+          <button type="button" class="btn ghost small" id="togglePassBtn" style="white-space:nowrap">Ko'rsatish</button>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
         <button class="btn" id="authSubmitBtn">Kirish</button>
       </div>
     </form>
   `);
+  $("#togglePassBtn").onclick = () => {
+    const inp = $("#authPassInput");
+    const isPass = inp.type === "password";
+    inp.type = isPass ? "text" : "password";
+    $("#togglePassBtn").textContent = isPass ? "Yashirish" : "Ko'rsatish";
+  };
   const setMode = (m) => {
     $("#authMode").value = m;
     const isReg = m === "register";
     $("#registerFields").classList.toggle("hidden", !isReg);
     $("#regName").required = isReg;
+    $("#regPhone").required = isReg;
     $("#tabLogin").className = isReg ? "btn ghost" : "btn";
     $("#tabRegister").className = isReg ? "btn" : "btn ghost";
-    $("#authSubmitBtn").textContent = isReg ? "Ro'yxatdan o'tish" : "Kirish";
+    $("#authSubmitBtn").textContent = isReg ? "B2B Ro'yxatdan o'tish" : "Tizimga kirish";
   };
   setMode(defaultMode);
   $("#tabLogin").onclick = () => setMode("login");
@@ -89,6 +139,7 @@ function openAuthModal(defaultMode="login"){
     } catch (err) { toast(err.message); }
   };
 }
+
 function openListingModal(){
   if(!currentUser){
     toast("E'lon joylash uchun avval hisobga kiring yoki ro'yxatdan o'ting");
