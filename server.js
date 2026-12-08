@@ -261,6 +261,21 @@ app.post("/api/orders", (req, res) => {
   res.status(201).json({ id: r.lastInsertRowid, total, status: "Yangi" });
 });
 app.get("/api/orders", auth, (req, res) => res.json(db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 100").all()));
+app.delete("/api/listings/:id", auth, (req, res) => {
+  const item = db.prepare("SELECT * FROM listings WHERE id = ?").get(req.params.id);
+  if (!item) return res.status(404).json({ error: "E'lon topilmadi." });
+  if (item.user_id !== req.user.id) return res.status(403).json({ error: "Faqat o'z e'loningizni o'chira olasiz." });
+  db.prepare("DELETE FROM listings WHERE id = ?").run(req.params.id);
+  res.json({ ok: true });
+});
+
+app.patch("/api/orders/:id", auth, (req, res) => {
+  const { status } = req.body || {};
+  if (!["Tasdiqlandi", "Yetkazilmoqda", "Yakunlandi", "Bekor qilindi"].includes(status))
+    return res.status(400).json({ error: "Noto'g'ri holat." });
+  db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(status, req.params.id);
+  res.json({ ok: true });
+});
 
 app.get("/api/warehouses", (req, res) => res.json(db.prepare("SELECT * FROM warehouses ORDER BY id DESC").all()));
 app.post("/api/warehouses", auth, (req, res) => {
