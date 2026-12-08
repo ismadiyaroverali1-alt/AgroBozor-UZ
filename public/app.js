@@ -18,7 +18,8 @@ function showPage(name){
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   const labels={home:"Bosh sahifa",market:"Mahsulotlar",orders:"Buyurtmalar",logistics:"Logistika",bids:"Narx takliflari",groups:"Guruh xaridi",ai:"AgroAI markazi",export:"AgroExport",warehouses:"Omborlar",chat:"Hamjamiyat"};
   $("#crumb").textContent=labels[name]||"AgroBozor";
-    if(name==="market")loadListings(); if(name==="orders")loadOrders(); if(name==="home")loadCommunitySummary(); if(name==="bids")loadBids(); if(name==="groups")loadGroups(); if(name==="export")loadBuyers(); if(name==="warehouses")loadWarehouses(); if(name==="chat")loadChat();
+  if(name==="market")loadListings(); if(name==="orders")loadOrders(); if(name==="home")loadCommunitySummary(); if(name==="bids")loadBids(); if(name==="groups")loadGroups(); if(name==="export")loadBuyers(); if(name==="warehouses")loadWarehouses(); if(name==="chat")loadChat(); if(name==="profile")loadProfilePage();
+
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
@@ -43,30 +44,8 @@ function logout(){token="";currentUser=null;localStorage.removeItem("agro_token"
 function modal(html){$("#modalRoot").innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal" style="width:min(540px,100%);max-height:92vh;overflow-y:auto">${html}</div></div>`;$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()})}
 function closeModal(){$("#modalRoot").innerHTML=""}
 
-function openProfileModal(){
-  if(!currentUser) return openAuthModal();
-  const roleName = currentUser.role === "buyer" ? "Ulgurji xaridor / Kompaniya" : "Fermer xo'jaligi / Ishlab chiqaruvchi";
-  modal(`
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <h2 style="margin:0">Shaxsiy B2B Profil</h2>
-      <span class="pill">${roleName}</span>
-    </div>
-    <div class="ai-box" style="padding:16px;display:grid;gap:10px">
-      <div><small class="muted">MAS'UL SHAXS</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.name)}</div></div>
-      <div><small class="muted">XO'JALIK / KOMPANIYA NOMI</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.company || "Ko'rsatilmagan")}</div></div>
-      <div class="form-grid">
-        <div><small class="muted">TELEFON RAQAM</small><div style="font-weight:600;margin-top:2px;color:#34d399">${esc(currentUser.phone || "Ko'rsatilmagan")}</div></div>
-        <div><small class="muted">HUDUD</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.region || "Ko'rsatilmagan")}</div></div>
-      </div>
-      <div><small class="muted">ASOSIY YO'NALISH</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.specialty || "Umumiy qishloq xo'jaligi")}</div></div>
-      <div><small class="muted">ELEKTRON POCHTA</small><div style="font-weight:600;margin-top:2px">${esc(currentUser.email)}</div></div>
-    </div>
-    <div class="modal-actions">
-      <button type="button" class="btn ghost" onclick="closeModal()">Yopish</button>
-      <button type="button" class="btn" onclick="closeModal();openListingModal()">+ Yangi e'lon joylash</button>
-    </div>
-  `);
-}
+function openProfileModal(){ showPage("profile"); }
+
 
 function openAuthModal(defaultMode="login"){
   const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}">${r}</option>`).join("");
@@ -257,3 +236,85 @@ $("#aiChatForm")?.addEventListener("submit", async e => {
     box.scrollTop = box.scrollHeight;
   }
 });
+async function loadProfilePage() {
+  if (!currentUser) {
+    $("#profileHeaderCard").innerHTML = `<div class="empty">Shaxsiy kabinetni ko'rish uchun tizimga kiring. <br><br><button class="btn small" onclick="openAuthModal()">Tizimga kirish</button></div>`;
+    return;
+  }
+  const roleName = currentUser.role === "buyer" ? "Ulgurji xaridor / Kompaniya" : "Fermer xo'jaligi / Ishlab chiqaruvchi";
+  $("#profileHeaderCard").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+      <div>
+        <span class="pill">${roleName}</span>
+        <h3 style="margin:8px 0 4px;font-size:19px">${esc(currentUser.name)} ${currentUser.company ? `— <span style="color:#34d399">${esc(currentUser.company)}</span>` : ""}</h3>
+        <div class="muted">${esc(currentUser.region || "Hudud ko'rsatilmagan")} · ${esc(currentUser.specialty || "Qishloq xo'jaligi")} · <b style="color:#f8fafc">${esc(currentUser.phone || "")}</b> · ${esc(currentUser.email)}</div>
+      </div>
+      <button class="btn ghost small" onclick="logout();showPage('home')">Hisobdan chiqish</button>
+    </div>`;
+
+  try {
+    const allListings = await api("/api/listings");
+    const mine = allListings.filter(x => x.user_id === currentUser.id);
+    $("#myListingsCount").textContent = mine.length;
+    $("#myTotalStock").textContent = new Intl.NumberFormat("uz-UZ").format(mine.reduce((s, x) => s + Number(x.quantity || 0), 0)) + " kg";
+
+    $("#myListingsTable").innerHTML = mine.length ? `
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>MAHSULOT</th><th>HUDUD</th><th>QOLDIQ</th><th>NARX</th><th>BOSHQARISH</th></tr></thead>
+        <tbody>${mine.map(x => `
+          <tr>
+            <td><b>${esc(x.product)}</b><div class="muted">${esc(x.category)}</div></td>
+            <td>${esc(x.region)}</td>
+            <td>${new Intl.NumberFormat("uz-UZ").format(x.quantity)} ${esc(x.unit || "kg")}</td>
+            <td class="price">${money(x.price)}</td>
+            <td><button class="btn ghost small" style="color:#f87171" onclick="deleteMyListing(${x.id})">O'chirish</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : `<div class="empty">Sizda hali faol e'lonlar yo'q. "+ Yangi e'lon joylash" tugmasini bosing.</div>`;
+
+    const myIds = new Set(mine.map(x => x.id));
+    const orders = await api("/api/orders");
+    const incoming = orders.filter(o => myIds.has(o.listing_id));
+    $("#myOrdersCount").textContent = incoming.length;
+    $("#myRevenue").textContent = money(incoming.reduce((s, o) => s + Number(o.total || 0), 0));
+
+    $("#myIncomingOrders").innerHTML = incoming.length ? `
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>XARIDOR</th><th>ALOQA</th><th>MIQDOR</th><th>SUMMA</th><th>HOLAT</th><th>AMAL</th></tr></thead>
+        <tbody>${incoming.map(o => `
+          <tr>
+            <td><b>${esc(o.buyer_name)}</b></td>
+            <td>${esc(o.buyer_contact || "—")}</td>
+            <td>${new Intl.NumberFormat("uz-UZ").format(o.quantity)} kg</td>
+            <td class="price">${money(o.total)}</td>
+            <td><span class="pill">${esc(o.status)}</span></td>
+            <td>
+              <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:5px 8px;font-size:12px">
+                <option value="Yangi" ${o.status==="Yangi"?"selected":""}>Yangi</option>
+                <option value="Tasdiqlandi" ${o.status==="Tasdiqlandi"?"selected":""}>Tasdiqlandi</option>
+                <option value="Yetkazilmoqda" ${o.status==="Yetkazilmoqda"?"selected":""}>Yetkazilmoqda</option>
+                <option value="Yakunlandi" ${o.status==="Yakunlandi"?"selected":""}>Yakunlandi</option>
+              </select>
+            </td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>` : `<div class="empty">Hozircha mahsulotlaringizga buyurtma tushmagan.</div>`;
+  } catch (err) { toast(err.message); }
+}
+
+async function deleteMyListing(id) {
+  if (!confirm("Ushbu e'lonni o'chirmoqchimisiz?")) return;
+  try {
+    await api("/api/listings/" + id, { method: "DELETE" });
+    toast("E'lon o'chirildi");
+    loadProfilePage(); loadListings(); loadDashboard();
+  } catch (err) { toast(err.message); }
+}
+
+async function updateOrderStatus(id, status) {
+  try {
+    await api("/api/orders/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+    toast("Buyurtma holati yangilandi: " + status);
+    loadProfilePage();
+  } catch (err) { toast(err.message); }
+}
