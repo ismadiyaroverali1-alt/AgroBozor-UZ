@@ -235,13 +235,14 @@ app.post("/api/auth/login", async (req, res) => {
 app.patch("/api/auth/profile", auth, (req, res) => {
   const { name, phone = "", company = "", region = "", specialty = "", avatar = "" } = req.body || {};
   if (!name || String(name).trim().length < 2) return res.status(400).json({ error: "Ism kamida 2 ta harf bo'lsin." });
-  db.prepare("UPDATE users SET name=?, phone=?, company=?, region=?, specialty=?, avatar=? WHERE id=?")
-    .run(String(name).trim(), String(phone).trim(), String(company).trim(), String(region).trim(), String(specialty).trim(), String(avatar || ""), req.user.id);
-  const u = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
-  const tokenUser = { id: u.id, name: u.name, email: u.email, role: u.role };
-  const user = { id: u.id, name: u.name, email: u.email, role: u.role, region: u.region || "", phone: u.phone || "", company: u.company || "", specialty: u.specialty || "", avatar: u.avatar || "" };
+  const cleanName = String(name).trim(), cleanPhone = String(phone).trim(), cleanComp = String(company).trim(), cleanReg = String(region).trim(), cleanSpec = String(specialty).trim(), cleanAv = String(avatar || "");
+  db.prepare("UPDATE users SET name=?, phone=?, company=?, region=?, specialty=?, avatar=? WHERE email=?").run(cleanName, cleanPhone, cleanComp, cleanReg, cleanSpec, cleanAv, req.user.email);
+  const u = db.prepare("SELECT * FROM users WHERE email = ?").get(req.user.email) || req.user;
+  const tokenUser = { id: u.id, name: cleanName, email: u.email, role: u.role };
+  const user = { id: u.id, name: cleanName, email: u.email, role: u.role, region: cleanReg, phone: cleanPhone, company: cleanComp, specialty: cleanSpec, avatar: cleanAv };
   res.json({ token: jwt.sign(tokenUser, JWT_SECRET, { expiresIn: "7d" }), user });
 });
+
 
 app.patch("/api/auth/password", auth, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
