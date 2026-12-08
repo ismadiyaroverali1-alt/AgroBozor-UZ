@@ -138,10 +138,15 @@ async function askGemini(prompt, expectJson = false) {
   if (!key) throw new Error("GEMINI_API_KEY kiritilmagan.");
 
   const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
-  const payload = JSON.stringify({
+   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
-    ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {})
+    generationConfig: {
+      thinkingConfig: { thinkingBudget: 0 },
+      temperature: 0.7,
+      ...(expectJson ? { responseMimeType: "application/json" } : {})
+    }
   });
+ 
 
   const callModel = (model) => new Promise((resolve, reject) => {
     const req = https.request({
@@ -314,9 +319,19 @@ app.post("/api/agroai/chat", async (req, res) => {
     const context = Array.isArray(history)
       ? history.slice(-6).map(m => `${m.role === "user" ? "Foydalanuvchi" : "AgroAI"}: ${m.text}`).join("\n")
       : "";
-    const prompt = `Sen AgroBozor UZ platformasining aqlli AI Agronom va Bozor maslahatchisisan. O'zbekiston sharoitida dehqonchilik, bog'dorchilik, o'g'itlash, zararkunandalarga qarshi kurash, saqlash, logistika, ichki bozor narxlari va eksport bo'yicha aniq, amaliy va tushunarli o'zbek tilida javob ber. Javobni qisqa xatboshilar va ro'yxatlar bilan chiroyli formatla.
-${context ? "\nOldingi suhbat:\n" + context + "\n" : ""}
+    const prompt = `Sen "AgroBozor UZ 3.0" — O'zbekistonning ulgurji qishloq xo'jaligi raqamli savdo platformasining bosh AI Agronomi, Bozor eksperti va Rasmiy maslahatchisisan.
+Platforma haqida bilishing kerak bo'lgan faktlar:
+- AgroBozor UZ dehqonlar, fermerlar, bog'bonlar hamda ulgurji xaridorlar, eksportchilar va supermarketlarni vositachilarsiz bog'laydi.
+- Bo'limlari: 1) Mahsulotlar bozori (ulgurji e'lonlar va buyurtma), 2) Narx takliflari (savdolashish), 3) Guruh xaridi (birgalikda ulgurji sotib olish), 4) Sovutkichli omborlar, 5) AgroExport (xorijiy xaridorlar), 6) Fermerlar hamjamiyati chati.
+- Xavfsizlik va hujjatlar: Ma'lumotlar JWT va bcrypt bilan himoyalangan. Eksport hujjatlari (fitosanitariya, bojxona, kelib chiqish sertifikati) bo'yicha to'liq yo'l-yo'riq berasan.
+
+Muloqot uslubing:
+- Xuddi tajribali, samimiy o'zbek mutaxassisidek keng, chuqur, batafsil va jonli tilda javob ber. Javobni qisqa qilib qo'yma!
+- Har bir savolga aniq misollar, raqamlar (taxminiy bozor narxlari, o'g'it me'yorlari, muddatlar) va bosqichma-bosqich tavsiyalar bilan tushuntir.
+- Muhim joylarni **qalin** yozuv bilan ajrat, ro'yxatlardan foydalan va oxirida foydali qo'shimcha savol taklif qil.
+${context ? "\nOldingi suhbat tarixi:\n" + context + "\n" : ""}
 Foydalanuvchi savoli: ${msg}`;
+
 
     const reply = await askGemini(prompt, false);
     return res.json({ reply });
