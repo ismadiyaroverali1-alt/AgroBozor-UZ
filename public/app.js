@@ -18,13 +18,106 @@ function showPage(name){
   document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   const labels={home:"Bosh sahifa",market:"Mahsulotlar",orders:"Buyurtmalar",logistics:"Logistika",bids:"Narx takliflari",groups:"Guruh xaridi",ai:"AgroAI markazi",export:"AgroExport",warehouses:"Omborlar",chat:"Hamjamiyat"};
   $("#crumb").textContent=labels[name]||"AgroBozor";
-  if(name==="market")loadListings(); if(name==="orders")loadOrders(); if(name==="home")loadCommunitySummary(); if(name==="bids")loadBids(); if(name==="groups")loadGroups(); if(name==="export")loadBuyers(); if(name==="warehouses")loadWarehouses(); if(name==="chat")loadChat();
+function updateUser(){
+  if(currentUser){
+    const roleName = currentUser.role === "buyer" ? "Xaridor" : "Fermer";
+    $("#userLabel").innerHTML = `<b>${esc(currentUser.name)}</b> <span class="pill" style="margin-left:6px">${roleName}</span>`;
+    $("#avatar").textContent = currentUser.name[0].toUpperCase();
+    $("#authBtn").textContent = "Chiqish";
+  } else {
+    $("#userLabel").textContent = "Mehmon rejimi";
+    $("#avatar").textContent = "A";
+    $("#authBtn").textContent = "Kirish";
+  }
 }
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-function updateUser(){ $("#userLabel").textContent=currentUser?currentUser.name:"Mehmon rejimi";$("#avatar").textContent=currentUser?currentUser.name[0].toUpperCase():"A";$("#authBtn").textContent=currentUser?"Chiqish":"Kirish"; }
 $("#authBtn").onclick=()=> currentUser?logout():openAuthModal();
 function logout(){token="";currentUser=null;localStorage.removeItem("agro_token");localStorage.removeItem("agro_user");updateUser();toast("Hisobdan chiqildi");}
 function modal(html){$("#modalRoot").innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal">${html}</div></div>`;$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()})}
+function closeModal(){$("#modalRoot").innerHTML=""}
+function openAuthModal(defaultMode="login"){
+  const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}">${r}</option>`).join("");
+  modal(`
+    <h2>AgroBozor hisobiga kirish</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <button type="button" id="tabLogin" class="btn">Kirish</button>
+      <button type="button" id="tabRegister" class="btn ghost">Ro'yxatdan o'tish</button>
+    </div>
+    <form id="authForm">
+      <input type="hidden" id="authMode" value="${defaultMode}">
+      <div id="registerFields" class="${defaultMode==='register'?'':'hidden'}">
+        <div class="field"><label>Ism va familiya (yoki xo'jalik nomi)</label><input name="name" id="regName" placeholder="Masalan: Akmal Fermer"></div>
+        <div class="form-grid">
+          <div class="field"><label>Kim sifatida kirasiz?</label><select name="role"><option value="farmer">Fermer / Sotuvchi</option><option value="buyer">Ulgurji xaridor</option></select></div>
+          <div class="field"><label>Hududingiz</label><select name="region">${regions}</select></div>
+        </div>
+      </div>
+      <div class="field"><label>Email manzil</label><input name="email" type="email" required placeholder="misol@mail.uz"></div>
+      <div class="field"><label>Parol (kamida 8 ta belgi)</label><input name="password" type="password" minlength="8" required placeholder="••••••••"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn" id="authSubmitBtn">Kirish</button>
+      </div>
+    </form>
+  `);
+  const setMode = (m) => {
+    $("#authMode").value = m;
+    const isReg = m === "register";
+    $("#registerFields").classList.toggle("hidden", !isReg);
+    $("#regName").required = isReg;
+    $("#tabLogin").className = isReg ? "btn ghost" : "btn";
+    $("#tabRegister").className = isReg ? "btn" : "btn ghost";
+    $("#authSubmitBtn").textContent = isReg ? "Ro'yxatdan o'tish" : "Kirish";
+  };
+  setMode(defaultMode);
+  $("#tabLogin").onclick = () => setMode("login");
+  $("#tabRegister").onclick = () => setMode("register");
+  $("#authForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const mode = $("#authMode").value;
+    try {
+      const d = await api("/api/auth/" + (mode === "register" ? "register" : "login"), { method: "POST", body: JSON.stringify(f) });
+      token = d.token; currentUser = d.user;
+      localStorage.setItem("agro_token", token);
+      localStorage.setItem("agro_user", JSON.stringify(currentUser));
+      updateUser(); closeModal();
+      toast("Xush kelibsiz, " + currentUser.name + "!");
+    } catch (err) { toast(err.message); }
+  };
+}
+function openListingModal(){
+  if(!currentUser){
+    toast("E'lon joylash uchun avval hisobga kiring yoki ro'yxatdan o'ting");
+    return openAuthModal("register");
+  }
+  const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}" ${currentUser.region===r?'selected':''}>${r}</option>`).join("");
+  modal(`
+    <h2>Yangi mahsulot e'loni</h2>
+    <form id="listingForm">
+      <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Qizil olma, Pomidor, Kartoshka"></div>
+      <div class="form-grid">
+        <div class="field"><label>Kategoriya</label><select name="category"><option>Meva</option><option>Sabzavot</option><option>Poliz ekinlari</option><option>Don va dukkaklilar</option><option>Quritilgan meva</option><option>Boshqa</option></select></div>
+        <div class="field"><label>Hudud</label><select name="region">${regions}</select></div>
+        <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" required placeholder="1000"></div>
+        <div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required placeholder="8500"></div>
+      </div>
+      <div class="field"><label>Qo'shimcha izoh (navi, qadoqlash, yetkazib berish)</label><textarea name="description" rows="2" placeholder="Masalan: Saralangan, yashiklarda tayyor"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn">E'lonni joylash</button>
+      </div>
+    </form>
+  `);
+  $("#listingForm").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api("/api/listings", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      closeModal(); toast("Mahsulot e'loni muvaffaqiyatli joylandi!");
+      loadListings(); loadDashboard(); loadCommunitySummary();
+    } catch (err) { toast(err.message); }
+  };
+}
+
 function closeModal(){$("#modalRoot").innerHTML=""}
 function openAuthModal(){modal(`<h2>AgroBozor hisobiga kirish</h2><div class="field"><label>Amal</label><select id="authMode"><option value="login">Kirish</option><option value="register">Ro'yxatdan o'tish</option></select></div><form id="authForm"><div id="registerFields" class="hidden"><div class="field"><label>Ism</label><input name="name" placeholder="Ismingiz"></div><div class="field"><label>Hudud</label><input name="region" placeholder="Viloyat"></div><div class="field"><label>Rol</label><select name="role"><option value="farmer">Fermer</option><option value="buyer">Xaridor</option></select></div></div><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Parol (kamida 8 belgi)</label><input name="password" type="password" minlength="8" required></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">Davom etish</button></div></form>`);$("#authMode").onchange=e=>$("#registerFields").classList.toggle("hidden",e.target.value!=="register");$("#authForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const mode=$("#authMode").value;try{const d=await api("/api/auth/"+(mode==="register"?"register":"login"),{method:"POST",body:JSON.stringify(f)});token=d.token;currentUser=d.user;localStorage.setItem("agro_token",token);localStorage.setItem("agro_user",JSON.stringify(currentUser));updateUser();closeModal();toast("Xush kelibsiz, "+currentUser.name)}catch(err){toast(err.message)}}}
 function openListingModal(){modal(`<h2>Yangi mahsulot e'loni</h2><form id="listingForm"><div class="field"><label>Mahsulot</label><input name="product" required placeholder="Olma"></div><div class="form-grid"><div class="field"><label>Kategoriya</label><select name="category"><option>Meva</option><option>Sabzavot</option><option>Don mahsulotlari</option><option>Boshqa</option></select></div><div class="field"><label>Hudud</label><input name="region" required placeholder="Viloyat"></div><div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" required></div><div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required></div></div><div class="field"><label>Izoh</label><textarea name="description"></textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn">E'lonni saqlash</button></div></form>`);$("#listingForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/listings",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});closeModal();toast("E'lon saqlandi");loadListings();loadDashboard()}catch(err){toast(err.message)}}}
