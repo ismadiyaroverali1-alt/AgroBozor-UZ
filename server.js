@@ -201,29 +201,38 @@ async function askGemini(prompt, expectJson = false) {
 
 app.get("/api/health", (req, res) => res.json({ ok: true, app: "AgroBozor UZ 3.0", database: "SQLite", ai: !!GEMINI_API_KEY }));
 
+["phone TEXT DEFAULT ''", "company TEXT DEFAULT ''", "specialty TEXT DEFAULT ''"].forEach(col => {
+  try { db.exec(`ALTER TABLE users ADD COLUMN ${col}`); } catch {}
+});
+
 app.post("/api/auth/register", async (req, res) => {
-  const { name, email, password, role = "farmer", region = "" } = req.body || {};
+  const { name, email, password, role = "farmer", region = "", phone = "", company = "", specialty = "" } = req.body || {};
   if (!name || !email || !password || String(password).length < 8)
     return res.status(400).json({ error: "Ism, email va kamida 8 belgili parol kiriting." });
+  if (!phone || String(phone).trim().length < 7)
+    return res.status(400).json({ error: "Telefon raqamingizni to'liq kiriting." });
   try {
     const hash = await bcrypt.hash(String(password), 10);
-    const result = db.prepare("INSERT INTO users(name,email,password_hash,role,region) VALUES(?,?,?,?,?)")
-      .run(String(name).trim(), String(email).toLowerCase().trim(), hash, role === "buyer" ? "buyer" : "farmer", String(region));
-    const user = { id: result.lastInsertRowid, name, email, role: role === "buyer" ? "buyer" : "farmer", region };
+    const cleanRole = role === "buyer" ? "buyer" : "farmer";
+    const result = db.prepare("INSERT INTO users(name,email,password_hash,role,region,phone,company,specialty) VALUES(?,?,?,?,?,?,?,?)")
+      .run(String(name).trim(), String(email).toLowerCase().trim(), hash, cleanRole, String(region).trim(), String(phone).trim(), String(company).trim(), String(specialty).trim());
+    const user = { id: result.lastInsertRowid, name: String(name).trim(), email: String(email).toLowerCase().trim(), role: cleanRole, region: String(region).trim(), phone: String(phone).trim(), company: String(company).trim(), specialty: String(specialty).trim() };
     const token = jwt.sign(user, JWT_SECRET, { expiresIn: "7d" });
     res.status(201).json({ token, user });
   } catch (e) {
     res.status(409).json({ error: "Bu email oldin ro'yxatdan o'tgan bo'lishi mumkin." });
   }
 });
+
 app.post("/api/auth/login", async (req, res) => {
   const { email, password } = req.body || {};
   const userRow = db.prepare("SELECT * FROM users WHERE email = ?").get(String(email || "").toLowerCase().trim());
   if (!userRow || !(await bcrypt.compare(String(password || ""), userRow.password_hash)))
     return res.status(401).json({ error: "Email yoki parol noto'g'ri." });
-  const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region };
+  const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region || "", phone: userRow.phone || "", company: userRow.company || "", specialty: userRow.specialty || "" };
   res.json({ token: jwt.sign(user, JWT_SECRET, { expiresIn: "7d" }), user });
 });
+
 app.get("/api/me", auth, (req, res) => res.json({ user: req.user }));
 
 app.get("/api/listings", (req, res) => {
