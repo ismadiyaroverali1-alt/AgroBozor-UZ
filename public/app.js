@@ -185,7 +185,8 @@ $("#aiChatForm")?.addEventListener("submit", async e => {
   box.innerHTML += `
     <div style="display:flex;justify-content:flex-start;margin:8px 0">
       <div id="${loadId}" style="max-width:82%;background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:12px 16px;border-radius:12px 12px 12px 4px;line-height:1.6;font-size:13.5px">
-        <b style="color:#34d399">AgroAI:</b> <i style="color:#94a3b8">Tahlil qilinmoqda...</i>
+               <b style="color:#34d399;display:block;margin-bottom:4px">AgroAI:</b><div class="typing-dots"><span></span><span></span><span></span></div>
+
       </div>
     </div>`;
   box.scrollTop = box.scrollHeight;
