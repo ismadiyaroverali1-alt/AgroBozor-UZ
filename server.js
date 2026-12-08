@@ -201,7 +201,7 @@ async function askGemini(prompt, expectJson = false) {
 
 app.get("/api/health", (req, res) => res.json({ ok: true, app: "AgroBozor UZ 3.0", database: "SQLite", ai: !!GEMINI_API_KEY }));
 
-["phone TEXT DEFAULT ''", "company TEXT DEFAULT ''", "specialty TEXT DEFAULT ''"].forEach(col => {
+["phone TEXT DEFAULT ''", "company TEXT DEFAULT ''", "specialty TEXT DEFAULT ''", "avatar TEXT DEFAULT ''"].forEach(col => {
   try { db.exec(`ALTER TABLE users ADD COLUMN ${col}`); } catch {}
 });
 
@@ -231,6 +231,26 @@ app.post("/api/auth/login", async (req, res) => {
     return res.status(401).json({ error: "Email yoki parol noto'g'ri." });
   const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region || "", phone: userRow.phone || "", company: userRow.company || "", specialty: userRow.specialty || "" };
   res.json({ token: jwt.sign(user, JWT_SECRET, { expiresIn: "7d" }), user });
+});
+app.patch("/api/auth/profile", auth, (req, res) => {
+  const { name, phone = "", company = "", region = "", specialty = "", avatar = "" } = req.body || {};
+  if (!name || String(name).trim().length < 2) return res.status(400).json({ error: "Ism kamida 2 ta harf bo'lsin." });
+  db.prepare("UPDATE users SET name=?, phone=?, company=?, region=?, specialty=?, avatar=? WHERE id=?")
+    .run(String(name).trim(), String(phone).trim(), String(company).trim(), String(region).trim(), String(specialty).trim(), String(avatar || ""), req.user.id);
+  const u = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  const user = { id: u.id, name: u.name, email: u.email, role: u.role, region: u.region || "", phone: u.phone || "", company: u.company || "", specialty: u.specialty || "", avatar: u.avatar || "" };
+  res.json({ token: jwt.sign(user, JWT_SECRET, { expiresIn: "7d" }), user });
+});
+
+app.patch("/api/auth/password", auth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!newPassword || String(newPassword).length < 8) return res.status(400).json({ error: "Yangi parol kamida 8 ta belgi bo'lsin." });
+  const u = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  if (!u || !(await bcrypt.compare(String(currentPassword || ""), u.password_hash)))
+    return res.status(401).json({ error: "Joriy parol noto'g'ri." });
+  const hash = await bcrypt.hash(String(newPassword), 10);
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, req.user.id);
+  res.json({ ok: true });
 });
 
 app.get("/api/me", auth, (req, res) => res.json({ user: req.user }));
