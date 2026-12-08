@@ -24,27 +24,142 @@ function showPage(name){
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
 function updateUser(){
+  const uBox = $(".user");
   if(currentUser){
     const roleName = currentUser.role === "buyer" ? "Xaridor" : "Fermer";
-    const title = currentUser.company ? `${currentUser.name} (${currentUser.company})` : currentUser.name;
-    $("#userLabel").innerHTML = `<span style="cursor:pointer;text-decoration:underline dotted" onclick="openProfileModal()" title="Shaxsiy profilni ko'rish"><b>${esc(title)}</b></span> <span class="pill" style="margin-left:6px">${roleName}</span>`;
-    $("#avatar").textContent = currentUser.name[0].toUpperCase();
-    $("#avatar").style.cursor = "pointer";
-    $("#avatar").onclick = () => openProfileModal();
-    $("#authBtn").textContent = "Chiqish";
+    const avHtml = currentUser.avatar ? `<img src="${currentUser.avatar}" alt="Avatar">` : esc(currentUser.name[0].toUpperCase());
+    uBox.innerHTML = `
+      <div class="user-wrap">
+        <div class="user-trigger" onclick="toggleUserMenu(event)">
+          <div class="avatar" id="avatar">${avHtml}</div>
+          <span style="font-size:13px"><b>${esc(currentUser.name)}</b></span>
+          <span class="pill">${roleName}</span>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;color:#94a3b8"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div id="userDropdown" class="dropdown hidden">
+          <div class="drop-head">
+            <b>${esc(currentUser.name)}</b>
+            <small>${esc(currentUser.company || currentUser.email)}</small>
+          </div>
+          <button onclick="closeUserMenu();showPage('profile')"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Shaxsiy kabinet</button>
+          <button onclick="closeUserMenu();openSettingsModal('profile')"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profil ma'lumotlari</button>
+          <button onclick="closeUserMenu();openSettingsModal('security')"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Maxfiylik va parol</button>
+          <div style="height:1px;background:#1e293b;margin:4px 0"></div>
+          <button class="danger" onclick="closeUserMenu();logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg> Hisobdan chiqish</button>
+        </div>
+      </div>`;
   } else {
-    $("#userLabel").textContent = "Mehmon rejimi";
-    $("#avatar").textContent = "A";
-    $("#avatar").onclick = null;
-    $("#authBtn").textContent = "Kirish";
+    uBox.innerHTML = `<div class="avatar" id="avatar">A</div><span id="userLabel">Mehmon rejimi</span><button class="btn small" id="authBtn" onclick="openAuthModal()">Kirish</button>`;
   }
 }
-$("#authBtn").onclick=()=> currentUser?logout():openAuthModal();
-function logout(){token="";currentUser=null;localStorage.removeItem("agro_token");localStorage.removeItem("agro_user");updateUser();toast("Hisobdan chiqildi");}
+function toggleUserMenu(e){ e.stopPropagation(); $("#userDropdown")?.classList.toggle("hidden"); }
+function closeUserMenu(){ $("#userDropdown")?.classList.add("hidden"); }
+document.addEventListener("click", () => closeUserMenu());
+function logout(){token="";currentUser=null;localStorage.removeItem("agro_token");localStorage.removeItem("agro_user");updateUser();showPage("home");toast("Hisobdan chiqildi");}
 function modal(html){$("#modalRoot").innerHTML=`<div class="modal-bg" id="modalBg"><div class="modal" style="width:min(540px,100%);max-height:92vh;overflow-y:auto">${html}</div></div>`;$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal()})}
 function closeModal(){$("#modalRoot").innerHTML=""}
 
-function openProfileModal(){ showPage("profile"); }
+function openSettingsModal(tab="profile"){
+  if(!currentUser) return openAuthModal();
+  const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}" ${currentUser.region===r?'selected':''}>${r}</option>`).join("");
+  const avPreview = currentUser.avatar ? `<img id="avPreviewImg" src="${currentUser.avatar}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid #334155">` : `<div id="avPreviewFallback" style="width:64px;height:64px;border-radius:10px;background:rgba(16,185,129,0.15);color:#34d399;display:grid;place-items:center;font-weight:800;font-size:22px;border:1px solid rgba(16,185,129,0.35)">${esc(currentUser.name[0].toUpperCase())}</div>`;
+  modal(`
+    <h2>Hisob sozlamalari</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <button type="button" id="setTabProfile" class="${tab==='profile'?'btn':'btn ghost'}">Profil ma'lumotlari</button>
+      <button type="button" id="setTabSecurity" class="${tab==='security'?'btn':'btn ghost'}">Maxfiylik va parol</button>
+    </div>
+
+    <form id="editProfileForm" class="${tab==='profile'?'':'hidden'}">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px;background:#090d16;border:1px solid #1e293b;border-radius:8px">
+        ${avPreview}
+        <div>
+          <label class="btn secondary small" style="cursor:pointer;display:inline-flex">
+            Rasm yuklash
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none">
+          </label>
+          <div class="muted" style="margin-top:6px;font-size:11.5px">JPG yoki PNG formatda (profil rasmi)</div>
+        </div>
+      </div>
+      <input type="hidden" name="avatar" id="avatarDataInput" value="${esc(currentUser.avatar || '')}">
+      <div class="form-grid">
+        <div class="field"><label>Ism va familiya *</label><input name="name" required value="${esc(currentUser.name)}"></div>
+        <div class="field"><label>Telefon raqam *</label><input name="phone" required value="${esc(currentUser.phone || '')}"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Xo'jalik / Kompaniya</label><input name="company" value="${esc(currentUser.company || '')}"></div>
+        <div class="field"><label>Hudud</label><select name="region">${regions}</select></div>
+      </div>
+      <div class="field"><label>Asosiy yo'nalish</label><input name="specialty" value="${esc(currentUser.specialty || '')}"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn">O'zgarishlarni saqlash</button>
+      </div>
+    </form>
+
+    <form id="editSecurityForm" class="${tab==='security'?'':'hidden'}">
+      <div class="notice" style="margin-top:0;margin-bottom:14px">Email manzilingiz (<b>${esc(currentUser.email)}</b>) himoyalangan. Xavfsizlik uchun parolni muntazam yangilab turing.</div>
+      <div class="field"><label>Joriy parol *</label><input name="currentPassword" type="password" required placeholder="••••••••"></div>
+      <div class="field"><label>Yangi parol (kamida 8 ta belgi) *</label><input name="newPassword" type="password" minlength="8" required placeholder="••••••••"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn">Parolni yangilash</button>
+      </div>
+    </form>
+  `);
+
+  $("#setTabProfile").onclick = () => {
+    $("#editProfileForm").classList.remove("hidden"); $("#editSecurityForm").classList.add("hidden");
+    $("#setTabProfile").className = "btn"; $("#setTabSecurity").className = "btn ghost";
+  };
+  $("#setTabSecurity").onclick = () => {
+    $("#editSecurityForm").classList.remove("hidden"); $("#editProfileForm").classList.add("hidden");
+    $("#setTabSecurity").className = "btn"; $("#setTabProfile").className = "btn ghost";
+  };
+
+  $("#avatarFileInput").onchange = e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 160; canvas.height = 160;
+        const ctx = canvas.getContext("2d");
+        const size = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - size)/2, (img.height - size)/2, size, size, 0, 0, 160, 160);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        $("#avatarDataInput").value = dataUrl;
+        const prev = $("#avPreviewImg") || $("#avPreviewFallback");
+        if (prev) prev.outerHTML = `<img id="avPreviewImg" src="${dataUrl}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid #334155">`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  $("#editProfileForm").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      token = d.token; currentUser = d.user;
+      localStorage.setItem("agro_token", token);
+      localStorage.setItem("agro_user", JSON.stringify(currentUser));
+      updateUser(); closeModal(); loadProfilePage();
+      toast("Profil ma'lumotlari saqlandi!");
+    } catch (err) { toast(err.message); }
+  };
+
+  $("#editSecurityForm").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api("/api/auth/password", { method: "PATCH", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      closeModal();
+      toast("Parolingiz muvaffaqiyatli yangilandi!");
+    } catch (err) { toast(err.message); }
+  };
+}
 
 
 function openAuthModal(defaultMode="login"){
