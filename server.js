@@ -133,21 +133,22 @@ function auth(req, res, next) {
 function cleanNumber(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; }
 const https = require("https");
 
-function askGemini(prompt, expectJson = false) {
+async function askGemini(prompt, expectJson = false) {
   const key = (process.env.GEMINI_API_KEY || "").trim();
-  if (!key) return Promise.reject(new Error("GEMINI_API_KEY kiritilmagan."));
+  if (!key) throw new Error("GEMINI_API_KEY kiritilmagan.");
 
+  const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
   const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {})
   });
-    
-  return new Promise((resolve, reject) => {
-    const req = https.request({
-         hostname: "generativelanguage." + "googleapis.com",
 
-      path: `/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
+  const callModel = (model) => new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: "https://googleapis.com",
+      path: `/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
       method: "POST",
+      timeout: 12000,
       headers: {
         "Content-Type": "application/json",
         "Content-Length": Buffer.byteLength(payload)
@@ -166,11 +167,23 @@ function askGemini(prompt, expectJson = false) {
         }
       });
     });
+    req.on("timeout", () => { req.destroy(); reject(new Error("Vaqt tugadi")); });
     req.on("error", err => reject(new Error("Ulanish xatosi: " + err.message)));
     req.write(payload);
     req.end();
   });
+
+  let lastErr;
+  for (const model of models) {
+    try {
+      return await callModel(model);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("AI javob bera olmadi.");
 }
+
 
 
 
