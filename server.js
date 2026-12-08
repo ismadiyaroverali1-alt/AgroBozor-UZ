@@ -137,15 +137,15 @@ async function askGemini(prompt, expectJson = false) {
   const key = (process.env.GEMINI_API_KEY || "").trim();
   if (!key) throw new Error("GEMINI_API_KEY kiritilmagan.");
 
-  const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
-   const payload = JSON.stringify({
+   const models = ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+  const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
-     
-      temperature: 0.7,maxOutputTokens: 650,
+      temperature: 0.7,
       ...(expectJson ? { responseMimeType: "application/json" } : {})
     }
   });
+
  
 
   const callModel = (model) => new Promise((resolve, reject) => {
