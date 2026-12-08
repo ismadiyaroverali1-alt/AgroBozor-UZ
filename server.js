@@ -146,7 +146,7 @@ function askGemini(prompt, expectJson = false) {
     const req = https.request({
          hostname: "generativelanguage." + "googleapis.com",
 
-      path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      path: `/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
