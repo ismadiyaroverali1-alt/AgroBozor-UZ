@@ -9,6 +9,7 @@ const Database = require("better-sqlite3");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "dev-only-change-this-secret";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const db = new Database(path.join(__dirname, "agrobozor.db"));
 
 app.use(cors());
@@ -131,7 +132,25 @@ function auth(req, res, next) {
 }
 function cleanNumber(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; }
 
-app.get("/api/health", (req, res) => res.json({ ok: true, app: "AgroBozor UZ 3.0", database: "SQLite" }));
+async function askGemini(prompt, expectJson = false) {
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY topilmadi.");
+  const url = `https://googleapis.com{GEMINI_API_KEY}`;
+  const body = {
+    contents: [{ parts: [{ text: prompt }] }],
+    ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {})
+  };
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error?.message || "Gemini API xatosi");
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  return expectJson ? JSON.parse(text) : text;
+}
+
+app.get("/api/health", (req, res) => res.json({ ok: true, app: "AgroBozor UZ 3.0", database: "SQLite", ai: !!GEMINI_API_KEY }));
 
 app.post("/api/auth/register", async (req, res) => {
   const { name, email, password, role = "farmer", region = "" } = req.body || {};
@@ -194,90 +213,3 @@ app.post("/api/warehouses", auth, (req, res) => {
   res.status(201).json(db.prepare("SELECT * FROM warehouses WHERE id=?").get(r.lastInsertRowid));
 });
 app.post("/api/bids", (req, res) => {
-  const { listing_id, bidder, offered_price, note } = req.body || {};
-  const price = cleanNumber(offered_price);
-  if (!db.prepare("SELECT id FROM listings WHERE id=?").get(Number(listing_id)) || !bidder || !price)
-    return res.status(400).json({ error: "Taklif ma'lumotlarini tekshiring." });
-  const r = db.prepare("INSERT INTO bids(listing_id,bidder,offered_price,note) VALUES(?,?,?,?)")
-    .run(Number(listing_id), bidder, price, note || "");
-  res.status(201).json({ id: r.lastInsertRowid, message: "Narx taklifi yuborildi." });
-});
-app.get("/api/bids", (req, res) => res.json(db.prepare(`SELECT bids.*, listings.product FROM bids LEFT JOIN listings ON listings.id=bids.listing_id ORDER BY bids.id DESC LIMIT 100`).all()));
-
-app.get("/api/group-buys", (req, res) => res.json(db.prepare("SELECT * FROM group_buys ORDER BY id DESC").all()));
-app.post("/api/group-buys", auth, (req, res) => {
-  const { title, product, target_quantity, region } = req.body || {};
-  const qty = cleanNumber(target_quantity);
-  if (!title || !product || !qty) return res.status(400).json({ error: "Guruh xaridi ma'lumotlarini to'ldiring." });
-  const r = db.prepare("INSERT INTO group_buys(title,product,target_quantity,region,organizer) VALUES(?,?,?,?,?)")
-    .run(title, product, qty, region || "", req.user.name);
-  res.status(201).json(db.prepare("SELECT * FROM group_buys WHERE id=?").get(r.lastInsertRowid));
-});
-app.post("/api/group-buys/:id/join", (req, res) => {
-  const qty = cleanNumber(req.body.quantity);
-  const group = db.prepare("SELECT * FROM group_buys WHERE id=?").get(Number(req.params.id));
-  if (!group || !qty) return res.status(400).json({ error: "Guruh yoki miqdor noto'g'ri." });
-  db.prepare("UPDATE group_buys SET current_quantity=MIN(target_quantity,current_quantity+?) WHERE id=?").run(qty, group.id);
-  res.json(db.prepare("SELECT * FROM group_buys WHERE id=?").get(group.id));
-});
-
-app.get("/api/export/buyers", (req, res) => res.json([
-  { id: "b1", company: "Central Asia Fresh Import", country: "Qozog'iston", products: "Olma, uzum, quritilgan meva", requirement: "Sifat saralangan, qadoqlangan mahsulot", contact: "buyer@example.com" },
-  { id: "b2", company: "Silk Road Produce Trading", country: "BAA", products: "Gilos, uzum, anor", requirement: "Eksport qadoqlash va kelib chiqish hujjatlari", contact: "trade@example.com" },
-  { id: "b3", company: "East Market Foods", country: "Janubiy Koreya", products: "Quritilgan meva, dukkakli", requirement: "Partiya va sifat hujjatlari kelishiladi", contact: "sourcing@example.com" },
-  { id: "b4", company: "Volga Agro Import", country: "Rossiya", products: "Piyoz, sabzi, olma", requirement: "Ulgurji yetkazib berish", contact: "supply@example.com" }
-]));
-app.post("/api/export/inquiries", (req, res) => {
-  const { buyer_company, country, product, quantity, target_price, contact, message } = req.body || {};
-  const qty = cleanNumber(quantity);
-  if (!buyer_company || !country || !product || !qty) return res.status(400).json({ error: "Eksport so'rovi maydonlarini to'ldiring." });
-  const r = db.prepare(`INSERT INTO export_inquiries(buyer_company,country,product,quantity,target_price,contact,message)
-    VALUES(?,?,?,?,?,?,?)`).run(buyer_company, country, product, qty, Number(target_price) || 0, contact || "", message || "");
-  res.status(201).json({ id: r.lastInsertRowid, status: "Yangi so'rov qabul qilindi" });
-});
-app.get("/api/export/inquiries", auth, (req, res) => res.json(db.prepare("SELECT * FROM export_inquiries ORDER BY id DESC").all()));
-
-app.get("/api/chat", (req, res) => res.json(db.prepare("SELECT * FROM messages ORDER BY id DESC LIMIT 40").all().reverse()));
-app.post("/api/chat", (req, res) => {
-  const { sender, message } = req.body || {};
-  if (!sender || !message || String(message).length > 1000) return res.status(400).json({ error: "Xabarni tekshiring (1000 belgigacha)." });
-  db.prepare("INSERT INTO messages(sender,message) VALUES(?,?)").run(sender, message);
-  res.status(201).json({ ok: true });
-});
-
-app.post("/api/agroai/price", (req, res) => {
-  const { product, region, quantity } = req.body || {};
-  const base = { "Olma": 8500, "Uzum": 12000, "Pomidor": 6500, "Piyoz": 3200, "Gilos": 18000, "Anor": 14000, "Kartoshka": 4000 };
-  const market = db.prepare("SELECT AVG(price) AS avg, MIN(price) AS min, MAX(price) AS max FROM listings WHERE product LIKE ?")
-    .get(`%${String(product || "")}%`);
-  const reference = market.avg || base[product] || 7000;
-  const qty = Number(quantity) || 1;
-  const low = Math.round(reference * 0.92), high = Math.round(reference * 1.08);
-  res.json({
-    product: product || "Mahsulot", region: region || "Hudud ko'rsatilmagan",
-    suggested_min: low, suggested_max: high, estimated_total_min: low * qty, estimated_total_max: high * qty,
-    explanation: "Bu dastlabki demo bahosi: platformadagi e'lonlar yoki namunaviy narxdan hisoblandi. Rasmiy bozor kotirovkasi yoki kafolatlangan prognoz emas.",
-    data_source: market.avg ? "AgroBozor e'lonlarining o'rtacha narxi" : "Namunaviy ma'lumot"
-  });
-});
-app.post("/api/agroai/export-match", (req, res) => {
-  const { product, quantity } = req.body || {};
-  const buyers = [
-    { company: "Central Asia Fresh Import", country: "Qozog'iston", products: ["Olma", "Uzum", "Piyoz"] },
-    { company: "Silk Road Produce Trading", country: "BAA", products: ["Gilos", "Uzum", "Anor"] },
-    { company: "East Market Foods", country: "Janubiy Koreya", products: ["Quritilgan meva", "Loviya"] },
-    { company: "Volga Agro Import", country: "Rossiya", products: ["Piyoz", "Sabzi", "Olma", "Kartoshka"] }
-  ];
-  const matches = buyers.filter(b => b.products.some(p => String(product || "").toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(String(product || "").toLowerCase())));
-  res.json({ product, quantity: Number(quantity) || 0, matches, note: "Moslik mahsulot nomi asosidagi demo qidiruv. Xaridorlar namunaviy; real shartnoma yoki xarid kafolati emas." });
-});
-app.get("/api/dashboard", (req, res) => {
-  const listings = db.prepare("SELECT COUNT(*) n FROM listings").get().n;
-  const orders = db.prepare("SELECT COUNT(*) n FROM orders").get().n;
-  const exports = db.prepare("SELECT COUNT(*) n FROM export_inquiries").get().n;
-  const farmers = db.prepare("SELECT COUNT(DISTINCT farmer) n FROM listings").get().n;
-  res.json({ listings, orders, exports, farmers });
-});
-
-app.use("/api", (req, res) => res.status(404).json({ error: "API manzili topilmadi." }));
-app.listen(PORT, () => console.log(`AgroBozor UZ 3.0: http://localhost:${PORT}`));
