@@ -65,3 +65,36 @@ async function loadChat(){try{const d=await api("/api/chat");$("#chatList").inne
 $("#chatForm").onsubmit=async e=>{e.preventDefault();const message=e.target.message.value;try{await api("/api/chat",{method:"POST",body:JSON.stringify({sender:currentUser?.name||"Mehmon",message})});e.target.reset();loadChat()}catch(err){toast(err.message)}};
 async function loadDashboard(){try{const d=await api("/api/dashboard");$("#sListings").textContent=d.listings;$("#sFarmers").textContent=d.farmers;$("#sOrders").textContent=d.orders;$("#sExports").textContent=d.exports}catch(e){}}
 updateUser();loadDashboard();loadListings();loadCommunitySummary();
+let aiHistory = [];
+function askQuickAI(text) {
+  const inp = $("#aiChatInput");
+  if (inp) { inp.value = text; $("#aiChatForm").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); }
+}
+$("#aiChatForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const inp = $("#aiChatInput"), btn = $("#aiChatBtn"), box = $("#aiChatBox");
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = "";
+  inp.disabled = true;
+  btn.disabled = true;
+  box.innerHTML += `<div class="msg" style="margin-left:40px;background:#fff"><b>👤 Siz:</b><br>${esc(text)}</div>`;
+  const loadId = "ai-load-" + Date.now();
+  box.innerHTML += `<div id="${loadId}" class="msg" style="background:#f0fdf4;border-color:#bbf7d0"><b>🤖 AgroAI:</b> <i>Javob yozilmoqda...</i></div>`;
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const r = await api("/api/agroai/chat", { method: "POST", body: JSON.stringify({ message: text, history: aiHistory }) });
+    aiHistory.push({ role: "user", text }, { role: "ai", text: r.reply });
+    const formatted = esc(r.reply).replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+    document.getElementById(loadId).innerHTML = `<b>🤖 AgroAI:</b><br>${formatted}`;
+  } catch (err) {
+    document.getElementById(loadId).innerHTML = `<b style="color:#dc2626">Xatolik:</b> ${esc(err.message)}`;
+  } finally {
+    inp.disabled = false;
+    btn.disabled = false;
+    inp.focus();
+    box.scrollTop = box.scrollHeight;
+  }
+});
