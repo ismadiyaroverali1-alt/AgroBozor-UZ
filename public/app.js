@@ -141,7 +141,7 @@ function openSettingsModal(tab="profile"){
   };
 
 
-}
+
 
   $("#editSecurityForm").onsubmit = async e => {
     e.preventDefault();
