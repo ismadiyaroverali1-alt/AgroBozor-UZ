@@ -145,7 +145,8 @@ async function askGemini(prompt, expectJson = false) {
 
   const callModel = (model) => new Promise((resolve, reject) => {
     const req = https.request({
-      hostname: "https://googleapis.com",
+            hostname: ["generativelanguage", "googleapis", "com"].join("."),
+
       path: `/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
       method: "POST",
       timeout: 12000,
