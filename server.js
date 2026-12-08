@@ -212,6 +212,9 @@ app.post("/api/warehouses", auth, (req, res) => {
   if (!name || !region) return res.status(400).json({ error: "Ombor nomi va hududini kiriting." });
   const r = db.prepare("INSERT INTO warehouses(name,region,capacity,services,contact) VALUES(?,?,?,?,?)")
     .run(name, region, capacity || "", services || "", contact || "");
+   res.status(201).json(db.prepare("SELECT * FROM warehouses WHERE id=?").get(r.lastInsertRowid));
+});
+ 
 app.post("/api/agroai/price", async (req, res) => {
   const { product, region, quantity } = req.body || {};
   const prod = String(product || "Mahsulot").trim();
