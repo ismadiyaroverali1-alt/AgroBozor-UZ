@@ -323,6 +323,23 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.85;fill:none;strok
         <div class="section-head"><h2>Sovutkichli omborlar</h2><button class="btn" onclick="openWarehouseModal()">+ Ombor qo'shish</button></div>
         <div class="cards" id="warehouseGrid"></div>
       </section>
+      <section id="page-profile" class="hidden">
+        <div class="section-head">
+          <h2>Shaxsiy B2B Kabinet</h2>
+          <button class="btn small" onclick="openListingModal()">+ Yangi e'lon joylash</button>
+        </div>
+        <div id="profileHeaderCard" class="panel" style="margin-bottom:18px"></div>
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><strong id="myListingsCount">0</strong><span>Mening faol e'lonlarim</span></div>
+          <div class="stat"><strong id="myTotalStock">0 kg</strong><span>Umumiy mahsulot hajmi</span></div>
+          <div class="stat"><strong id="myOrdersCount">0</strong><span>Kelib tushgan buyurtmalar</span></div>
+          <div class="stat"><strong id="myRevenue" style="color:#34d399">0 so'm</strong><span>Buyurtmalar qiymati</span></div>
+        </div>
+        <div class="section-head"><h2>Mening mahsulot e'lonlarim</h2></div>
+        <div class="panel" id="myListingsTable" style="margin-bottom:20px"></div>
+        <div class="section-head"><h2>Mening mahsulotlarimga tushgan buyurtmalar</h2></div>
+        <div class="panel" id="myIncomingOrders"></div>
+      </section>
 
       <section id="page-chat" class="hidden">
         <div class="section-head"><h2>Fermerlar hamjamiyati chati</h2></div>
