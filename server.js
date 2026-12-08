@@ -212,3 +212,68 @@ app.post("/api/warehouses", auth, (req, res) => {
   if (!name || !region) return res.status(400).json({ error: "Ombor nomi va hududini kiriting." });
   const r = db.prepare("INSERT INTO warehouses(name,region,capacity,services,contact) VALUES(?,?,?,?,?)")
     .run(name, region, capacity || "", services || "", contact || "");
+app.post("/api/agroai/price", async (req, res) => {
+  const { product, region, quantity } = req.body || {};
+  const prod = String(product || "Mahsulot").trim();
+  const reg = String(region || "O'zbekiston").trim();
+  const qty = Number(quantity) || 1;
+  const market = db.prepare("SELECT AVG(price) AS avg FROM listings WHERE product LIKE ?").get(`%${prod}%`);
+
+  try {
+    const prompt = `Sen O'zbekiston qishloq xo'jaligi bozori bo'yicha AI tahlilchisan.
+Mahsulot: "${prod}", Hudud: "${reg}", Miqdor: ${qty} kg.
+Platformadagi o'rtacha narx: ${market.avg ? Math.round(market.avg) + " so'm/kg" : "ma'lumot yo'q"}.
+O'zbekiston ichki bozoridagi real ulgurji narxlarni hisobga olib, faqat quyidagi JSON formatda javob ber:
+{
+  "suggested_min": 8000,
+  "suggested_max": 9500,
+  "explanation": "O'zbek tilida 2-3 gaplik qisqa va aniq bozor tahlili, mavsumiylik va sotish bo'yicha maslahat"
+}`;
+    const ai = await askGemini(prompt, true);
+    const low = Number(ai.suggested_min) || 7000;
+    const high = Number(ai.suggested_max) || 9000;
+    return res.json({
+      product: prod, region: reg,
+      suggested_min: low, suggested_max: high,
+      estimated_total_min: low * qty, estimated_total_max: high * qty,
+      explanation: ai.explanation,
+      data_source: "Gemini AI + AgroBozor bozor tahlili"
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Gemini AI xatosi: " + err.message });
+  }
+});
+
+app.post("/api/agroai/export-match", async (req, res) => {
+  const { product, quantity } = req.body || {};
+  const prod = String(product || "Mahsulot").trim();
+  const qty = Number(quantity) || 1000;
+
+  try {
+    const prompt = `Sen O'zbekiston qishloq xo'jaligi mahsulotlari eksporti bo'yicha AI maslahatchisan.
+Fermer "${prod}" mahsulotidan ${qty} kg eksport qilmoqchi.
+Ushbu mahsulot uchun eng mos 3 ta potensial xorijiy bozor/xaridor yo'nalishini va eksport talablarini aniqla.
+Faqat quyidagi JSON formatda javob ber:
+{
+  "matches": [
+    { "company": "Xaridor turi yoki kompaniya yo'nalishi", "country": "Davlat nomi", "products": ["Qadoqlash, sertifikat va asosiy talablar"] }
+  ],
+  "note": "O'zbek tilida eksport hujjatlari (fitosanitariya, bojxona) va logistika bo'yicha 2 gaplik amaliy AI tavsiyasi"
+}`;
+    const ai = await askGemini(prompt, true);
+    return res.json({ product: prod, quantity: qty, matches: ai.matches || [], note: ai.note || "" });
+  } catch (err) {
+    return res.status(500).json({ error: "Gemini AI xatosi: " + err.message });
+  }
+});
+
+app.get("/api/dashboard", (req, res) => {
+  const listings = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;
+  const orders = db.prepare("SELECT COUNT(*) AS n FROM orders").get().n;
+  const exports = db.prepare("SELECT COUNT(*) AS n FROM export_inquiries").get().n;
+  const farmers = db.prepare("SELECT COUNT(DISTINCT farmer) AS n FROM listings").get().n;
+  res.json({ listings, orders, exports, farmers });
+});
+
+app.use("/api", (req, res) => res.status(404).json({ error: "API manzili topilmadi." }));
+app.listen(PORT, () => console.log(`AgroBozor UZ 3.0: http://localhost:${PORT}`));
