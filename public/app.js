@@ -142,7 +142,10 @@ function openSettingsModal(tab="profile"){
   $("#editProfileForm").onsubmit = async e => {
     e.preventDefault();
     try {
-      const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+        const payload = Object.fromEntries(new FormData(e.target));
+      payload.avatar = $("#avatarDataInput")?.value || "";
+      const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(payload) });
+
       token = d.token; currentUser = d.user;
       localStorage.setItem("agro_token", token);
       localStorage.setItem("agro_user", JSON.stringify(currentUser));
