@@ -141,8 +141,8 @@ async function askGemini(prompt, expectJson = false) {
    const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
-      thinkingConfig: { thinkingBudget: 0 },
-      temperature: 0.7,
+     
+      temperature: 0.7,maxOutputTokens: 900,
       ...(expectJson ? { responseMimeType: "application/json" } : {})
     }
   });
