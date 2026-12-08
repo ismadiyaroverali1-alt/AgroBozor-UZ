@@ -142,7 +142,7 @@ async function askGemini(prompt, expectJson = false) {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
      
-      temperature: 0.7,maxOutputTokens: 900,
+      temperature: 0.7,maxOutputTokens: 650,
       ...(expectJson ? { responseMimeType: "application/json" } : {})
     }
   });
@@ -154,7 +154,7 @@ async function askGemini(prompt, expectJson = false) {
 
       path: `/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
       method: "POST",
-      timeout: 12000,
+      timeout: 30000,
       headers: {
         "Content-Type": "application/json",
         "Content-Length": Buffer.byteLength(payload)
