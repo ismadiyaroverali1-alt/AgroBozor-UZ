@@ -291,6 +291,25 @@ Faqat quyidagi JSON formatda javob ber:
     return res.status(500).json({ error: "Gemini AI xatosi: " + err.message });
   }
 });
+app.post("/api/agroai/chat", async (req, res) => {
+  const { message, history = [] } = req.body || {};
+  const msg = String(message || "").trim();
+  if (!msg) return res.status(400).json({ error: "Savol yozing." });
+
+  try {
+    const context = Array.isArray(history)
+      ? history.slice(-6).map(m => `${m.role === "user" ? "Foydalanuvchi" : "AgroAI"}: ${m.text}`).join("\n")
+      : "";
+    const prompt = `Sen AgroBozor UZ platformasining aqlli AI Agronom va Bozor maslahatchisisan. O'zbekiston sharoitida dehqonchilik, bog'dorchilik, o'g'itlash, zararkunandalarga qarshi kurash, saqlash, logistika, ichki bozor narxlari va eksport bo'yicha aniq, amaliy va tushunarli o'zbek tilida javob ber. Javobni qisqa xatboshilar va ro'yxatlar bilan chiroyli formatla.
+${context ? "\nOldingi suhbat:\n" + context + "\n" : ""}
+Foydalanuvchi savoli: ${msg}`;
+
+    const reply = await askGemini(prompt, false);
+    return res.json({ reply });
+  } catch (err) {
+    return res.status(500).json({ error: "AI javob bera olmadi: " + err.message });
+  }
+});
 
 app.get("/api/dashboard", (req, res) => {
   const listings = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;
