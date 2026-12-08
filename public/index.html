@@ -262,29 +262,56 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke
       </section>
 
       <section id="page-ai" class="hidden">
-        <div class="section-head"><h2>AgroAI markazi (Gemini AI)</h2></div>
-        <div class="grid2">
-          <div class="ai-box">
-            <h3>AI narx va bozor tahlili</h3>
-            <form id="priceForm">
-              <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma, Pomidor, Gilos"></div>
-              <div class="field"><label>Hudud</label><input name="region" placeholder="Masalan: Samarqand viloyati"></div>
-              <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="1000"></div>
-              <button class="btn">Tahlil qilish →</button>
-            </form>
-            <div id="priceResult"></div>
-          </div>
-          <div class="ai-box">
-            <h3>AI eksport bozori maslahatchisi</h3>
-            <form id="matchForm">
-              <div class="field"><label>Eksport mahsuloti</label><input name="product" required placeholder="Masalan: Uzum, Quritilgan o'rik"></div>
-              <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="100" value="5000"></div>
-              <button class="btn">Xaridorlarni topish →</button>
-            </form>
-            <div id="matchResult"></div>
-          </div>
+    <div class="section-head">
+      <h2>AgroAI — Aqlli Agronom va Bozor Yordamchisi</h2>
+      <span class="pill">Gemini AI 3.5 Faol</span>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <h3>🤖 AI Yordamchi bilan jonli suhbat</h3>
+      <p class="muted" style="margin-top:-6px;margin-bottom:12px">Dehqonchilik, o‘simlik kasalliklari, o‘g‘itlash, bozor narxlari yoki eksport bo‘yicha istalgan savolingizni yozing:</p>
+      
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button type="button" class="btn secondary small" onclick="askQuickAI('Pomidor barglari sarg‘ayib, buralib qolyapti. Sababi va davosi nima?')">🍅 Pomidor kasalligi</button>
+        <button type="button" class="btn secondary small" onclick="askQuickAI('Olma bog‘ini bahorda qanday o‘g‘itlash va dorilash kerak?')">🍎 Olma parvarishi</button>
+        <button type="button" class="btn secondary small" onclick="askQuickAI('Rossiya va Qozog‘istonga meva-sabzavot eksport qilish uchun qanday hujjatlar kerak?')">🌍 Eksport hujjatlari</button>
+        <button type="button" class="btn secondary small" onclick="askQuickAI('Hozirgi mavsumda qaysi sabzavotlarni ekish eng daromadli?')">💰 Daromadli ekinlar</button>
+      </div>
+
+      <div id="aiChatBox" class="chat-list" style="height:340px;background:#f8faf9">
+        <div class="msg" style="background:#f0fdf4;border-color:#bbf7d0">
+          <b>🤖 AgroAI:</b> Assalomu alaykum! Men AgroBozor sun’iy intellekt yordamchisiman. Ekin parvarishi, kasalliklar, bozor narxlari yoki eksport bo‘yicha qanday savolingiz bor?
         </div>
-      </section>
+      </div>
+
+      <form id="aiChatForm" class="toolbar" style="margin-bottom:0">
+        <input id="aiChatInput" name="message" required placeholder="Savolingizni yozing... (masalan: Issiqxonada bodring hosildorligini qanday oshirish mumkin?)" autocomplete="off">
+        <button class="btn" id="aiChatBtn">Yuborish →</button>
+      </form>
+    </div>
+
+    <div class="grid2">
+      <div class="ai-box">
+        <h3>📊 AI narx va bozor tahlili</h3>
+        <form id="priceForm">
+          <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma, Pomidor, Gilos"></div>
+          <div class="field"><label>Hudud</label><input name="region" placeholder="Masalan: Samarqand viloyati"></div>
+          <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="1000" required></div>
+          <button class="btn">Tahlil qilish →</button>
+        </form>
+        <div id="priceResult"></div>
+      </div>
+      <div class="ai-box">
+        <h3>🌐 AI eksport bozori maslahatchisi</h3>
+        <form id="matchForm">
+          <div class="field"><label>Eksport mahsuloti</label><input name="product" required placeholder="Masalan: Uzum, Quritilgan meva"></div>
+          <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="5000" required></div>
+          <button class="btn">Xaridorlarni topish →</button>
+        </form>
+        <div id="matchResult"></div>
+      </div>
+    </div>
+  </section>
 
       <section id="page-export" class="hidden">
         <div class="section-head"><h2>AgroExport — Xorijiy xaridorlar</h2></div>
