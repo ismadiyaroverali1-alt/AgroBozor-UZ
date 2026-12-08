@@ -93,7 +93,8 @@ function openSettingsModal(tab="profile"){
       <div class="field"><label>Asosiy yo'nalish</label><input name="specialty" value="${esc(currentUser.specialty || '')}"></div>
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
-        <button class="btn">O'zgarishlarni saqlash</button>
+            <button type="button" class="btn" id="saveProfBtn" onclick="saveProfileNow()">O'zgarishlarni saqlash</button>
+
       </div>
     </form>
 
@@ -139,20 +140,25 @@ function openSettingsModal(tab="profile"){
     reader.readAsDataURL(file);
   };
 
-  $("#editProfileForm").onsubmit = async e => {
-    e.preventDefault();
-    try {
-        const payload = Object.fromEntries(new FormData(e.target));
-      payload.avatar = $("#avatarDataInput")?.value || "";
-      const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(payload) });
-
-      token = d.token; currentUser = d.user;
-      localStorage.setItem("agro_token", token);
-      localStorage.setItem("agro_user", JSON.stringify(currentUser));
-      updateUser(); closeModal(); loadProfilePage();
-      toast("Profil ma'lumotlari saqlandi!");
-    } catch (err) { toast(err.message); }
-  };
+  async function saveProfileNow() {
+  const form = $("#editProfileForm");
+  if (!form) return;
+  const btn = $("#saveProfBtn");
+  if (btn) btn.textContent = "Saqlanmoqda...";
+  try {
+    const payload = Object.fromEntries(new FormData(form));
+    payload.avatar = $("#avatarDataInput")?.value || "";
+    const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(payload) });
+    token = d.token; currentUser = d.user;
+    localStorage.setItem("agro_token", token);
+    localStorage.setItem("agro_user", JSON.stringify(currentUser));
+    updateUser(); closeModal(); loadProfilePage();
+    toast("Profil ma'lumotlari va rasm saqlandi!");
+  } catch (err) {
+    toast("Xatolik: " + err.message);
+    if (btn) btn.textContent = "O'zgarishlarni saqlash";
+  }
+}
 
   $("#editSecurityForm").onsubmit = async e => {
     e.preventDefault();
