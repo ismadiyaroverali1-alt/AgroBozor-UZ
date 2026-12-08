@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AgroBozor UZ — Ulgurji qishloq xo'jaligi savdo platformasi</title>
 <link rel="preconnect" href="https://googleapis.com">
-<link href="https://googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{
   --green:#166534;--green-hover:#14532d;--deep:#0f291e;--accent:#22c55e;
@@ -114,30 +114,218 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none;stroke
 .msg{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:6px 0;font-size:13px}
 .msg b{color:var(--green)}
 .empty{padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
-.footer{text-align:center;color:#9ca3af;font-size:12px;margin-top:36px}
-.toast{position:fixed;bottom:22px;right:22px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:20;font-size:13px;font-weight:500}
-.modal-bg{position:fixed;inset:0;background:rgba(17,24,39,0.55);display:grid;place-items:center;padding:20px;z-index:30;backdrop-filter:blur(2px)}
-.modal{background:#fff;border-radius:14px;padding:24px;width:min(470px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 40px rgba(0,0,0,0.18)}
-.modal h2{margin-top:0;font:700 19px Manrope}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
-@media(max-width:1000px){
-  .layout{grid-template-columns:72px 1fr}.sidebar{padding:18px 10px}
-  .brand{justify-content:center;padding:6px 0 18px}.brand>div,.tag,.nav small,.nav button span,.side-foot{display:none}
-  .nav button{justify-content:center;padding:12px}.content{padding:20px}
-  .stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px){
-  .layout{display:block}.sidebar{height:auto;position:static;padding:10px 12px}
-  .brand{justify-content:flex-start;padding:4px}.brand>div{display:block}
-  .nav{display:flex;overflow:auto;margin:8px 0 0;gap:4px}.nav button{white-space:nowrap;padding:8px 12px}.nav button span{display:inline}
-  .topbar{height:58px;padding:0 16px}.content{padding:16px}.hero{padding:22px;display:block}
-  .hero-stat{margin-top:16px;width:max-content}.stats{gap:10px}.stat{padding:14px}
-  .grid2,.cards,.quick-grid,.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(15,41,30,0.45);display:grid;place-items:center;padding:16px;z-index:20;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:14px;padding:24px;width:min(480px,100%);box-shadow:0 20px 40px rgba(0,0,0,0.18)}
+.modal h2{margin:0 0 16px;font:700 18px Manrope}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:30;box-shadow:0 10px 25px rgba(0,0,0,0.2)}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto}
+  .stats,.grid2,.quick-grid,.cards,.form-grid{grid-template-columns:1fr}
+  .hero{flex-direction:column;align-items:flex-start}
 }
 </style>
 </head>
 <body>
 <div class="layout">
-<aside class="sidebar">
-  <div class="brand">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🌾</div>
+      <div>Agro<span>Bozor</span><small class="tag">O'ZBEKISTON AGRO PLATFORMA</small></div>
+    </div>
+    <nav class="nav">
+      <small>Asosiy</small>
+      <button class="active" data-page="home">🏠 Bosh sahifa</button>
+      <button data-page="market">🛒 Mahsulotlar bozori</button>
+      <button data-page="orders">📦 Buyurtmalar</button>
+      <small>Savdo va xizmatlar</small>
+      <button data-page="logistics">🚚 Logistika kalkulyatori</button>
+      <button data-page="bids">🤝 Narx takliflari</button>
+      <button data-page="groups">👥 Guruh xaridi</button>
+      <small>Aqlli yechimlar</small>
+      <button data-page="ai">🤖 AgroAI markazi</button>
+      <button data-page="export">🌍 AgroExport</button>
+      <button data-page="warehouses">🏬 Omborlar</button>
+      <button data-page="chat">💬 Hamjamiyat</button>
+    </nav>
+    <div class="side-foot">AgroBozor UZ · 24/7 Onlayn</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">Bosh sahifa</div>
+      <div class="user">
+        <div class="avatar" id="avatar">A</div>
+        <span id="userLabel">Mehmon rejimi</span>
+        <button class="btn small" id="authBtn">Kirish</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="page-home">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">O'ZBEKISTON QISHLOQ XO'JALIGI EKOTIZIMI</div>
+            <h1>Fermer va xaridorlarni to'g'ridan-to'g'ri bog'lovchi raqamli bozor</h1>
+            <p>Hosilni vositachilarsiz soting, Gemini AI orqali bozor narxlarini tahlil qiling va xorijiy eksport xaridorlarini toping.</p>
+            <button class="btn" onclick="openListingModal()">+ Mahsulot e'loni qo'shish</button>
+          </div>
+          <div class="hero-stat">
+            <b>Gemini AI 2.5</b>
+            <span>Jonli bozor narxlari va eksport tahlili faol</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="ico">📦</div><strong id="sListings">0</strong><span>Faol mahsulot e'lonlari</span></div>
+          <div class="stat"><div class="ico">✅</div><strong id="sOrders">0</strong><span>Qabul qilingan buyurtmalar</span></div>
+          <div class="stat"><div class="ico">🌍</div><strong id="sExports">0</strong><span>Eksport so'rovlari</span></div>
+          <div class="stat"><div class="ico">🧑‍🌾</div><strong id="sFarmers">0</strong><span>Platforma fermerlari</span></div>
+        </div>
+
+        <div class="section-head"><h2>Tezkor bo'limlar</h2></div>
+        <div class="quick-grid">
+          <div class="quick" onclick="showPage('market')"><div class="qico">🛒</div><b>Ulgurji bozor</b><span>Yangi hosil e'lonlarini ko'ring va buyurtma bering</span></div>
+          <div class="quick" onclick="showPage('ai')"><div class="qico">🤖</div><b>AgroAI markazi</b><span>Sun'iy intellekt yordamida narx va eksport tahlili</span></div>
+          <div class="quick" onclick="showPage('export')"><div class="qico">🌍</div><b>AgroExport</b><span>Xorijiy importyorlar bilan to'g'ridan-to'g'ri aloqa</span></div>
+        </div>
+
+        <div class="section-head">
+          <h2>So'nggi mahsulot e'lonlari</h2>
+          <button class="btn secondary small" onclick="showPage('market')">Barchasini ko'rish →</button>
+        </div>
+        <div class="panel" id="homeListings"></div>
+
+        <div class="grid2" style="margin-top:20px">
+          <div class="panel"><h3>Hududlar kesimida</h3><div id="regionSummary"></div></div>
+          <div class="panel"><h3>Faol fermer xo'jaliklari</h3><div class="cards" id="farmerCards" style="grid-template-columns:1fr"></div></div>
+        </div>
+      </section>
+
+      <section id="page-market" class="hidden">
+        <div class="section-head">
+          <h2>Mahsulotlar bozori</h2>
+          <button class="btn" onclick="openListingModal()">+ Yangi e'lon qo'shish</button>
+        </div>
+        <div class="toolbar">
+          <input id="marketSearch" placeholder="Mahsulot, fermer yoki viloyat bo'yicha qidirish..." oninput="loadListings()">
+          <select id="marketSort" onchange="loadListings()">
+            <option value="">Saralash: Yangilari</option>
+            <option value="low">Narx: Arzonidan</option>
+            <option value="high">Narx: Qimmatidan</option>
+          </select>
+        </div>
+        <div class="panel" id="marketTable"></div>
+      </section>
+
+      <section id="page-orders" class="hidden">
+        <div class="section-head"><h2>Buyurtmalar ro'yxati</h2></div>
+        <div class="panel" id="ordersTable"></div>
+      </section>
+
+      <section id="page-logistics" class="hidden">
+        <div class="section-head"><h2>Logistika xarajati kalkulyatori</h2></div>
+        <div class="panel" style="max-width:540px">
+          <form id="logisticsForm">
+            <div class="field"><label>Masofa (km)</label><input name="distance" type="number" min="1" required placeholder="250"></div>
+            <div class="field"><label>Yuk og'irligi (tonna)</label><input name="tons" type="number" step="0.1" min="0.1" required placeholder="10"></div>
+            <div class="field"><label>Transport turi</label><select name="transport"><option value="1800">Oddiy yuk mashinasi (1 800 so'm / t·km)</option><option value="2600">Refrijerator / Sovutkichli (2 600 so'm / t·km)</option></select></div>
+            <button class="btn">Hisoblash</button>
+          </form>
+          <div id="logisticsResult"></div>
+        </div>
+      </section>
+
+      <section id="page-bids" class="hidden">
+        <div class="section-head"><h2>Narx takliflari</h2></div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Yangi narx taklifi yuborish</h3>
+            <form id="bidForm">
+              <div class="field"><label>E'lon ID raqami</label><input name="listing_id" type="number" required></div>
+              <div class="field"><label>Ismingiz / Kompaniya</label><input name="bidder" required></div>
+              <div class="field"><label>Taklif narxi (so'm/kg)</label><input name="offered_price" type="number" required></div>
+              <div class="field"><label>Izoh</label><input name="note" placeholder="To'lov sharti yoki muddat"></div>
+              <button class="btn">Taklif yuborish</button>
+            </form>
+          </div>
+          <div class="panel"><h3>Oxirgi takliflar</h3><div id="bidsList"></div></div>
+        </div>
+      </section>
+
+      <section id="page-groups" class="hidden">
+        <div class="section-head"><h2>Guruh xaridi</h2><button class="btn" onclick="openGroupModal()">+ Yangi guruh ochish</button></div>
+        <div class="cards" id="groupsGrid"></div>
+      </section>
+
+      <section id="page-ai" class="hidden">
+        <div class="section-head"><h2>AgroAI markazi (Gemini AI)</h2></div>
+        <div class="grid2">
+          <div class="ai-box">
+            <h3>AI narx va bozor tahlili</h3>
+            <form id="priceForm">
+              <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma, Pomidor, Gilos"></div>
+              <div class="field"><label>Hudud</label><input name="region" placeholder="Masalan: Samarqand viloyati"></div>
+              <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" value="1000"></div>
+              <button class="btn">Tahlil qilish →</button>
+            </form>
+            <div id="priceResult"></div>
+          </div>
+          <div class="ai-box">
+            <h3>AI eksport bozori maslahatchisi</h3>
+            <form id="matchForm">
+              <div class="field"><label>Eksport mahsuloti</label><input name="product" required placeholder="Masalan: Uzum, Quritilgan o'rik"></div>
+              <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="100" value="5000"></div>
+              <button class="btn">Xaridorlarni topish →</button>
+            </form>
+            <div id="matchResult"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-export" class="hidden">
+        <div class="section-head"><h2>AgroExport — Xorijiy xaridorlar</h2></div>
+        <div class="cards" id="buyersGrid"></div>
+        <div class="panel" style="margin-top:20px;max-width:600px">
+          <h3>Eksport so'rovi yuborish</h3>
+          <form id="exportForm">
+            <div class="form-grid">
+              <div class="field"><label>Xaridor kompaniya</label><input name="buyer_company" required></div>
+              <div class="field"><label>Davlat</label><input name="country" required></div>
+              <div class="field"><label>Mahsulot</label><input name="product" required></div>
+              <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" required></div>
+              <div class="field"><label>Maqsadli narx (so'm/kg)</label><input name="target_price" type="number"></div>
+              <div class="field"><label>Aloqa (Tel / Email)</label><input name="contact" required></div>
+            </div>
+            <div class="field"><label>Qo'shimcha ma'lumot</label><textarea name="message"></textarea></div>
+            <button class="btn">So'rov yuborish</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="page-warehouses" class="hidden">
+        <div class="section-head"><h2>Sovutkichli omborlar</h2><button class="btn" onclick="openWarehouseModal()">+ Ombor qo'shish</button></div>
+        <div class="cards" id="warehouseGrid"></div>
+      </section>
+
+      <section id="page-chat" class="hidden">
+        <div class="section-head"><h2>Fermerlar hamjamiyati chati</h2></div>
+        <div class="panel" style="max-width:720px">
+          <div class="chat-list" id="chatList"></div>
+          <form id="chatForm" class="toolbar" style="margin:0">
+        <input name="message" required placeholder="Fermerlar hamjamiyatiga xabar yozing...">
+        <button class="btn">Yuborish</button>
+      </form>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
