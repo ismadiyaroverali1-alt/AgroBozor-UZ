@@ -140,24 +140,7 @@ function openSettingsModal(tab="profile"){
     reader.readAsDataURL(file);
   };
 
-  async function saveProfileNow() {
-  const form = $("#editProfileForm");
-  if (!form) return;
-  const btn = $("#saveProfBtn");
-  if (btn) btn.textContent = "Saqlanmoqda...";
-  try {
-    const payload = Object.fromEntries(new FormData(form));
-    payload.avatar = $("#avatarDataInput")?.value || "";
-    const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(payload) });
-    token = d.token; currentUser = d.user;
-    localStorage.setItem("agro_token", token);
-    localStorage.setItem("agro_user", JSON.stringify(currentUser));
-    updateUser(); closeModal(); loadProfilePage();
-    toast("Profil ma'lumotlari va rasm saqlandi!");
-  } catch (err) {
-    toast("Xatolik: " + err.message);
-    if (btn) btn.textContent = "O'zgarishlarni saqlash";
-  }
+
 }
 
   $("#editSecurityForm").onsubmit = async e => {
@@ -441,4 +424,23 @@ async function updateOrderStatus(id, status) {
     toast("Buyurtma holati yangilandi: " + status);
     loadProfilePage();
   } catch (err) { toast(err.message); }
+}
+async function saveProfileNow() {
+  const form = $("#editProfileForm");
+  if (!form) return;
+  const btn = $("#saveProfBtn");
+  if (btn) btn.textContent = "Saqlanmoqda...";
+  try {
+    const payload = Object.fromEntries(new FormData(form));
+    payload.avatar = $("#avatarDataInput")?.value || "";
+    const d = await api("/api/auth/profile", { method: "PATCH", body: JSON.stringify(payload) });
+    token = d.token; currentUser = d.user;
+    localStorage.setItem("agro_token", token);
+    localStorage.setItem("agro_user", JSON.stringify(currentUser));
+    updateUser(); closeModal(); loadProfilePage();
+    toast("Profil ma'lumotlari va rasm saqlandi!");
+  } catch (err) {
+    toast("Xatolik: " + err.message);
+    if (btn) btn.textContent = "O'zgarishlarni saqlash";
+  }
 }
