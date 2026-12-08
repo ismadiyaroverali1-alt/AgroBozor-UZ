@@ -131,26 +131,48 @@ function auth(req, res, next) {
   catch { return res.status(401).json({ error: "Sessiya yaroqsiz. Qayta kiring." }); }
 }
 function cleanNumber(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; }
+const https = require("https");
 
-async function askGemini(prompt, expectJson = false) {
-  if (!GEMINI_API_KEY) throw new Error("Render Environment bo'limida GEMINI_API_KEY kiritilmagan!");
-  const url = `https://googleapis.com{GEMINI_API_KEY}`;
-  const body = {
+function askGemini(prompt, expectJson = false) {
+  const key = (process.env.GEMINI_API_KEY || "").trim();
+  if (!key) return Promise.reject(new Error("GEMINI_API_KEY kiritilmagan."));
+
+  const payload = JSON.stringify({
     contents: [{ parts: [{ text: prompt }] }],
     ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {})
-  };
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
   });
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error?.message || "Gemini API xatosi");
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  if (!expectJson) return text;
-  const cleaned = text.replace(/```json|```/g, "").trim();
-  return JSON.parse(cleaned);
+    
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+         hostname: "generativelanguage." + "googleapis.com",
+
+      path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": Buffer.byteLength(payload)
+      }
+    }, res => {
+      let raw = "";
+      res.on("data", chunk => raw += chunk);
+      res.on("end", () => {
+        try {
+          const data = JSON.parse(raw);
+          if (res.statusCode >= 400) return reject(new Error(data.error?.message || "API xato: " + res.statusCode));
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          resolve(expectJson ? JSON.parse(text) : text);
+        } catch (e) {
+          reject(new Error("Javobni o'qishda xato: " + e.message));
+        }
+      });
+    });
+    req.on("error", err => reject(new Error("Ulanish xatosi: " + err.message)));
+    req.write(payload);
+    req.end();
+  });
 }
+
+
 
 app.get("/api/health", (req, res) => res.json({ ok: true, app: "AgroBozor UZ 3.0", database: "SQLite", ai: !!GEMINI_API_KEY }));
 
