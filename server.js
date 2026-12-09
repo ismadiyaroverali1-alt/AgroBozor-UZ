@@ -115,7 +115,7 @@ if (!count) {
     ["Surxon Agro Eksport", "Karam (Ertagi)", "Sabzavot", 18000, "kg", 2900, "Surxondaryo viloyati", "Daladan to'g'ridan-to'g'ri yuklab beriladi.", "+998998112206", "1-nav", 1000]
   ].forEach(x => add.run(...x));
 }
-s
+
 
 if (db.prepare("SELECT COUNT(*) AS n FROM warehouses").get().n === 0) {
   const add = db.prepare("INSERT INTO warehouses(name,region,capacity,services,contact) VALUES(?,?,?,?,?)");
