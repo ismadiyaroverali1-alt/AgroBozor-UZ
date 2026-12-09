@@ -298,16 +298,15 @@ async function sendTelegramNotify(text) {
   if (!token || !chats.length) return;
   for (const chat_id of chats) {
     try {
-       const tgUrl = ["https://", "api.", "telegram.org/bot", token, "/sendMessage"].join("");
-      await fetch(tgUrl, {
-      
-
-   
+        const tgUrl = ["https://", "api.", "telegram.org/bot", token, "/sendMessage"].join("");
+      const r = await fetch(tgUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ chat_id, text })
       });
-    } catch {}
+      console.log("TG_STATUS:", chat_id, r.status, await r.text());
+    } catch (e) { console.error("TG_ERR:", e.message); }
+   
   }
 }
 
