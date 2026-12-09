@@ -241,6 +241,14 @@ function openAuthModal(defaultMode="login"){
     } catch (err) { toast(err.message); }
   };
 }
+function previewListingImg(inp) {
+  const box = $("#listingImgPreview");
+  const file = inp.files?.[0];
+  if (!file || !box) return;
+  const r = new FileReader();
+  r.onload = e => { box.innerHTML = `<img src="${e.target.result}" style="width:96px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #10b981">`; };
+  r.readAsDataURL(file);
+}
 
 function openListingModal() {
   const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Xorazm viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Sirdaryo viloyati","Jizzax viloyati","Navoiy viloyati","Qoraqalpog'iston"].map(r => `<option ${currentUser?.region===r?"selected":""}>${r}</option>`).join("");
@@ -256,7 +264,9 @@ function openListingModal() {
         <div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required placeholder="8500"></div>
         <div class="field"><label>Aloqa telefoni</label><input name="phone" required value="${esc(currentUser?.phone || "+998")}" placeholder="+998 90 123 45 67"></div>
       </div>
-      <div class="field"><label>Mahsulot rasmi (ixtiyoriy)</label><input type="file" id="listingImgInput" accept="image/*"></div>
+  <div class="field"><label>Mahsulot rasmi (ixtiyoriy)</label><input type="file" id="listingImgInput" accept="image/*" onchange="previewListingImg(this)"><div id="listingImgPreview" style="margin-top:8px"></div></div>
+
+
       <div class="field"><label>Qo'shimcha izoh (qadoqlash, yetkazib berish)</label><textarea name="description" rows="2" placeholder="Sovutkichli ombordan, yashiklarda tayyor..."></textarea></div>
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
@@ -313,7 +323,8 @@ async function loadListings() {
 function tableListings(d) {
   if (!d.length) return `<div class="empty">Hozircha e'lon topilmadi.</div>`;
   return `<div class="table-wrap"><table class="table"><thead><tr><th>Mahsulot</th><th>Fermer / Hudud</th><th>Hajm va Nav</th><th>Narx</th><th>Tezkor B2B aloqa</th></tr></thead><tbody>${d.map(x => {
-    const imgTag = x.image ? `<img src="${x.image}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #334155;flex-shrink:0">` : `<div style="width:44px;height:44px;border-radius:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#34d399;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0">${esc((x.product||"M")[0].toUpperCase())}</div>`;
+  const imgTag = x.image ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:70vh;border-radius:10px;border:1px solid #334155\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)}</h3></div>')" title="Kattalashtirish uchun bosing" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #34d399;flex-shrink:0;cursor:pointer">` : `<div style="width:60px;height:60px;border-radius:8px;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:11px;flex-shrink:0">Rasm</div>`;
+
     const cleanTel = (x.phone || "").replace(/[^+\d]/g, "");
     const callBtn = cleanTel ? `<a href="tel:${cleanTel}" class="btn secondary small" style="text-decoration:none">Qo'ng'iroq</a>` : "";
     return `<tr>
