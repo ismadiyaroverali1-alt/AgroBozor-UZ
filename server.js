@@ -263,14 +263,27 @@ app.get("/api/listings", (req, res) => {
     .all(q, q, q);
   res.json(rows);
 });
-app.post("/api/listings", auth, (req, res) => {
-  const { product, category, quantity, unit, price, region, description } = req.body || {};
+app.post("/api/listings", (req, res) => {
+  let u = req.user || null;
+  if (!u) {
+    try {
+      const h = req.headers.authorization || "";
+      if (h.startsWith("Bearer ")) {
+        const dec = jwt.verify(h.slice(7), JWT_SECRET);
+        u = db.prepare("SELECT * FROM users WHERE id = ? OR email = ?").get(dec.id || 0, dec.email || "");
+      }
+    } catch {}
+  }
+  const { product, category, quantity, unit, price, region, description, farmer, phone, grade } = req.body || {};
   const qty = cleanNumber(quantity), cost = cleanNumber(price);
   if (!product || !qty || !cost) return res.status(400).json({ error: "Mahsulot, miqdor va narxni to'g'ri kiriting." });
-  const r = db.prepare(`INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description)
-    VALUES(?,?,?,?,?,?,?,?,?)`).run(req.user.id, req.user.name, product, category || "Meva-sabzavot", qty, unit || "kg", cost, region || req.user.region || "", description || "");
+  const farmerName = (farmer || u?.company || u?.name || "Fermer xo'jaligi").trim();
+  const fullDesc = [grade ? `Nav: ${grade}` : "", description || "", phone || u?.phone ? `Tel: ${phone || u?.phone}` : ""].filter(Boolean).join(" · ");
+  const r = db.prepare("INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description) VALUES(?,?,?,?,?,?,?,?,?)")
+    .run(u?.id || null, farmerName, product.trim(), category || "Meva-sabzavot", qty, unit || "kg", cost, region || u?.region || "O'zbekiston", fullDesc);
   res.status(201).json(db.prepare("SELECT * FROM listings WHERE id=?").get(r.lastInsertRowid));
 });
+
 app.post("/api/orders", (req, res) => {
   const { listing_id, buyer_name, buyer_contact, quantity } = req.body || {};
   const qty = cleanNumber(quantity);
