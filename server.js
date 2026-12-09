@@ -292,17 +292,35 @@ app.post("/api/listings", (req, res) => {
 });
 
 
+async function sendTelegramNotify(text) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chats = (process.env.TELEGRAM_CHAT_ID || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (!token || !chats.length) return;
+  for (const chat_id of chats) {
+    try {
+      await fetch(`https://telegram.org{token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id, text })
+      });
+    } catch {}
+  }
+}
+
 app.post("/api/orders", (req, res) => {
   const { listing_id, buyer_name, buyer_contact, quantity } = req.body || {};
   const qty = cleanNumber(quantity);
   const item = db.prepare("SELECT * FROM listings WHERE id=?").get(Number(listing_id));
-  if (!item || !buyer_name || !qty || qty > item.quantity) return res.status(400).json({ error: "Buyurtma ma'lumotlarini tekshiring." });
+  if (!item || !buyer_name || !qty || qty > item.quantity) return res.status(400).json({ error: "Buyurtma ma'lumotlari noto'g'ri yoki mahsulot yetarli emas." });
   const total = qty * item.price;
   const r = db.prepare("INSERT INTO orders(listing_id,buyer_name,buyer_contact,quantity,total) VALUES(?,?,?,?,?)")
     .run(item.id, buyer_name, buyer_contact || "", qty, total);
   db.prepare("UPDATE listings SET quantity=quantity-? WHERE id=?").run(qty, item.id);
+  const msg = `YANGI B2B BUYURTMA (#${r.lastInsertRowid})\n\nMahsulot: ${item.product}\nSotuvchi: ${item.farmer} (${item.region})\nXaridor: ${buyer_name}\nAloqa: ${buyer_contact || "Ko'rsatilmagan"}\nMiqdor: ${qty.toLocaleString()} ${item.unit || "kg"}\nJami summa: ${total.toLocaleString()} so'm`;
+  sendTelegramNotify(msg);
   res.status(201).json({ id: r.lastInsertRowid, total, status: "Yangi" });
 });
+
 app.get("/api/orders", auth, (req, res) => res.json(db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 100").all()));
 app.delete("/api/listings/:id", auth, (req, res) => {
   const item = db.prepare("SELECT * FROM listings WHERE id = ?").get(req.params.id);
