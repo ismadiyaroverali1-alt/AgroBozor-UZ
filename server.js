@@ -298,7 +298,10 @@ async function sendTelegramNotify(text) {
   if (!token || !chats.length) return;
   for (const chat_id of chats) {
     try {
-        await fetch(`https://telegram.org{token}/sendMessage`, {
+       const tgUrl = ["https://", "api.", "telegram.org/bot", token, "/sendMessage"].join("");
+      await fetch(tgUrl, {
+      
+
    
         method: "POST",
         headers: { "Content-Type": "application/json" },
