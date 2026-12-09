@@ -287,7 +287,8 @@ function openListingModal() {
             const img = new Image();
             img.onload = () => {
               const canvas = document.createElement("canvas");
-              const scale = Math.min(420 / img.width, 1);
+                      const scale = Math.min(800 / img.width, 1);
+
               canvas.width = img.width * scale;
               canvas.height = img.height * scale;
               canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -322,21 +323,36 @@ async function loadListings() {
 
 function tableListings(d) {
   if (!d.length) return `<div class="empty">Hozircha e'lon topilmadi.</div>`;
-  return `<div class="table-wrap"><table class="table"><thead><tr><th>Mahsulot</th><th>Fermer / Hudud</th><th>Hajm va Nav</th><th>Narx</th><th>Tezkor B2B aloqa</th></tr></thead><tbody>${d.map(x => {
-  const imgTag = x.image ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:70vh;border-radius:10px;border:1px solid #334155\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)}</h3></div>')" title="Kattalashtirish uchun bosing" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid #34d399;flex-shrink:0;cursor:pointer">` : `<div style="width:60px;height:60px;border-radius:8px;background:#1e293b;border:1px solid #334155;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:11px;flex-shrink:0">Rasm</div>`;
-
-    const cleanTel = (x.phone || "").replace(/[^+\d]/g, "");
-    const callBtn = cleanTel ? `<a href="tel:${cleanTel}" class="btn secondary small" style="text-decoration:none">Qo'ng'iroq</a>` : "";
-    return `<tr>
-      <td><div style="display:flex;align-items:center;gap:10px">${imgTag}<div><b>${esc(x.product)}</b><div class="muted">${esc(x.description || x.category || "")}</div></div></div></td>
-      <td><b>${esc(x.farmer)}</b><div class="muted">${esc(x.region)}${x.phone ? " · " + esc(x.phone) : ""}</div></td>
-      <td><div><b>${Number(x.quantity).toLocaleString()} ${esc(x.unit || "kg")}</b></div><div style="margin-top:3px"><span class="pill">${esc(x.grade || "1-nav")}</span> <span class="muted">min: ${Number(x.min_order || 100)} kg</span></div></td>
-      <td class="price" style="color:#34d399;font-weight:700">${Number(x.price).toLocaleString()} so'm/kg</td>
-       <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="orderItem(${x.id},'${esc(x.product).replace(/'/g,"\\'")}',${x.price},${x.quantity})">Buyurtma</button>${callBtn}</div></td>
-
-    </tr>`;
-  }).join("")}</tbody></table></div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:18px">${d.map(x => {
+    const cleanTel = (x.phone || "").replace(/[^\d]/g, "");
+    const callBtn = cleanTel ? `<a href="tel:${cleanTel}" class="btn secondary small" style="text-decoration:none;padding:9px 12px">Qo'ng'iroq</a>` : "";
+    const topMedia = x.image
+      ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:78vh;border-radius:12px\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)} — ${Number(x.price).toLocaleString()} so\\'m/${esc(x.unit || "kg")}</h3></div>')" title="Kattalashtirish" style="width:100%;height:210px;object-fit:cover;display:block;cursor:pointer">`
+      : `<div style="width:100%;height:210px;background:linear-gradient(145deg,#0f172a 0%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34d399;gap:8px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span style="font-size:12px;color:#cbd5e1">${esc(x.category || "Qishloq xo'jaligi")}</span></div>`;
+    return `<div style="background:#111827;border:1px solid #1e293b;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(0,0,0,.25)">
+      <div style="position:relative;background:#0b0f19">
+        ${topMedia}
+        <span style="position:absolute;top:10px;left:10px;background:rgba(11,15,25,.85);border:1px solid #10b981;color:#34d399;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px">${esc(x.grade || "1-nav")}</span>
+        <span style="position:absolute;top:10px;right:10px;background:rgba(11,15,25,.85);color:#cbd5e1;font-size:11px;padding:3px 9px;border-radius:999px">${Number(x.quantity).toLocaleString()} ${esc(x.unit || "kg")}</span>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1">
+        <div style="font-size:16px;font-weight:600;color:#f8fafc;line-height:1.3">${esc(x.product)}</div>
+        <div style="font-size:19px;font-weight:800;color:#10b981">${Number(x.price).toLocaleString()} <span style="font-size:13px;font-weight:500;color:#94a3b8">so'm / ${esc(x.unit || "kg")}</span></div>
+        <div class="muted" style="font-size:12px;line-height:1.4">${esc(x.description || "Ulgurji savdo uchun tayyor mahsulot")}</div>
+        <div style="margin-top:auto;padding-top:10px;border-top:1px solid #1e293b;font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center">
+          <span>${esc(x.region)}</span>
+          <span>Min: ${Number(x.min_order || 100)} ${esc(x.unit || "kg")}</span>
+        </div>
+        <div style="font-size:12px;color:#cbd5e1">${esc(x.farmer)}${x.phone ? " · " + esc(x.phone) : ""}</div>
+        <div style="display:flex;gap:8px;padding-top:6px">
+          <button class="btn small" style="flex:1;padding:9px" onclick="orderItem(${x.id},'${esc(x.product).replace(/'/g,"\\'")}',${x.price},${x.quantity})">Buyurtma berish</button>
+          ${callBtn}
+        </div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
 }
+
 
 async function loadCommunitySummary(){
   try{
