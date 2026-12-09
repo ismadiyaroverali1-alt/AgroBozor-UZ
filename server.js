@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS listings (
   region TEXT DEFAULT '',
   description TEXT DEFAULT '',
   status TEXT DEFAULT 'Faol',
+    image TEXT DEFAULT '',
+
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY(user_id) REFERENCES users(id)
 );
