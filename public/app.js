@@ -383,12 +383,50 @@ function tableListings(d) {
 async function loadCommunitySummary(){
   try{
     const d=await api("/api/listings");
-    const grouped={}; d.forEach(x=>{grouped[x.region||"Hudud ko'rsatilmagan"]=(grouped[x.region||"Hudud ko'rsatilmagan"]||0)+1});
-    $("#regionSummary").innerHTML=Object.keys(grouped).length?Object.entries(grouped).map(([r,n])=>`<span class="pill" style="display:inline-block;margin:5px">${esc(r)} · ${n} ta e'lon</span>`).join(""):`<div class="empty">Hudud ma'lumoti yo‘q.</div>`;
-    const farmers={};d.forEach(x=>{if(!farmers[x.farmer])farmers[x.farmer]={region:x.region,count:0,products:[]};farmers[x.farmer].count++;farmers[x.farmer].products.push(x.product)});
-    $("#farmerCards").innerHTML=Object.entries(farmers).slice(0,6).map(([name,v])=>`<div class="card"><div class="flag">🧑‍🌾</div><h3>${esc(name)}</h3><p>📍 ${esc(v.region)}</p><p>${v.count} ta e'lon · ${esc([...new Set(v.products)].join(", "))}</p><span class="pill">Platforma e'lonchisi</span></div>`).join("")||'<div class="empty">Fermerlar topilmadi.</div>';
+    const grouped={};
+    d.forEach(x=>{
+      const r=x.region||"Hudud ko'rsatilmagan";
+      if(!grouped[r]) grouped[r]={count:0,qty:0};
+      grouped[r].count++;
+      grouped[r].qty+=Number(x.quantity)||0;
+    });
+    $("#regionSummary").innerHTML=Object.keys(grouped).length
+      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px">${Object.entries(grouped).map(([r,v])=>`
+        <div onclick="showPage('market');if($('#regionFilter')){$('#regionFilter').value='${esc(r).replace(/'/g,"\\'")}';loadListings();}" style="background:#0b0f19;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='#1e293b'">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#f8fafc">${esc(r)}</div>
+            <div class="muted" style="font-size:11px;margin-top:2px">${v.qty.toLocaleString()} kg hajm</div>
+          </div>
+          <span style="background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.3);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">${v.count} ta</span>
+        </div>`).join("")}</div>`
+      : `<div class="empty">Hozircha hududlar bo'yicha ma'lumot yo'q.</div>`;
+
+    const farmers={};
+    d.forEach(x=>{
+      if(!x.farmer) return;
+      if(!farmers[x.farmer]) farmers[x.farmer]={region:x.region,count:0,items:[]};
+      farmers[x.farmer].count++;
+      if(!farmers[x.farmer].items.includes(x.product)) farmers[x.farmer].items.push(x.product);
+    });
+    $("#farmersCards").style.display="flex";
+    $("#farmersCards").style.flexDirection="column";
+    $("#farmersCards").style.gap="10px";
+    $("#farmersCards").innerHTML=Object.entries(farmers).slice(0,5).map(([name,v])=>{
+      const ini=esc(name).slice(0,2).toUpperCase();
+      return `<div style="background:#0b0f19;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:#34d399;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini}</div>
+          <div style="min-width:0">
+            <div style="font-size:14px;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</div>
+            <div class="muted" style="font-size:12px;margin-top:2px">${esc(v.region)} · ${esc(v.items.slice(0,2).join(", "))}</div>
+          </div>
+        </div>
+        <button type="button" class="btn secondary small" style="flex-shrink:0" onclick="showPage('market')">${v.count} ta e'lon →</button>
+      </div>`;
+    }).join("")||`<div class="empty">Hozircha faol xo'jaliklar yo'q.</div>`;
   }catch(e){}
 }
+
 $("#logisticsForm").onsubmit=e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
