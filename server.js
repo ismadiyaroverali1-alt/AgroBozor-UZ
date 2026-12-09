@@ -99,19 +99,24 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 `);
+["image TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "grade TEXT DEFAULT '1-nav'", "min_order REAL DEFAULT 100"].forEach(col => {
+  try { db.exec(`ALTER TABLE listings ADD COLUMN ${col}`); } catch {}
+});
 
 const count = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;
 if (!count) {
-  const add = db.prepare(`INSERT INTO listings
-    (farmer, product, category, quantity, unit, price, region, description)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+  const add = db.prepare("INSERT INTO listings(farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order) VALUES(?,?,?,?,?,?,?,?,?,?,?)");
   [
-    ["Azizbek fermer xo'jaligi", "Olma", "Meva", 12000, "kg", 8500, "Toshkent viloyati", "Saralangan, yangi hosil."],
-    ["Baraka Agro", "Uzum", "Meva", 8000, "kg", 12000, "Samarqand viloyati", "Eksportga mos navlar."],
-    ["Yangi Hayot", "Pomidor", "Sabzavot", 5000, "kg", 6500, "Farg'ona viloyati", "Issiqxonada yetishtirilgan."],
-    ["Zamin fermer", "Piyoz", "Sabzavot", 15000, "kg", 3200, "Andijon viloyati", "Ulgurji xarid uchun."]
+    ["Azizbek fermer xo'jaligi", "Olma (Golden)", "Meva", 12000, "kg", 8500, "Toshkent viloyati", "Saralangan, eksport qutilarda tayyor.", "+998901234501", "Eksportbop", 500],
+    ["Baraka Agro", "Uzum (Husayni)", "Meva", 8000, "kg", 12000, "Samarqand viloyati", "Sovutkichli omborda saqlangan yangi hosil.", "+998915551202", "Eksportbop", 300],
+    ["Yangi Hayot issiqxonasi", "Pomidor (Pushti)", "Sabzavot", 5000, "kg", 6500, "Farg'ona viloyati", "Issiqxonada yetishtirilgan, qattiq va sersuv.", "+998937773403", "1-nav", 200],
+    ["Zamin fermer", "Piyoz", "Sabzavot", 15000, "kg", 3200, "Andijon viloyati", "Quruq, to'r qoplarda ulgurji yuklashga tayyor.", "+998946008804", "1-nav", 1000],
+    ["Sirdaryo Poliz", "Qovun (Mirzacho'l)", "Poliz", 10000, "kg", 4800, "Sirdaryo viloyati", "Shirin, eksport va ichki bozor uchun.", "+998974449905", "Eksportbop", 500],
+    ["Surxon Agro Eksport", "Karam (Ertagi)", "Sabzavot", 18000, "kg", 2900, "Surxondaryo viloyati", "Daladan to'g'ridan-to'g'ri yuklab beriladi.", "+998998112206", "1-nav", 1000]
   ].forEach(x => add.run(...x));
 }
+s
+
 if (db.prepare("SELECT COUNT(*) AS n FROM warehouses").get().n === 0) {
   const add = db.prepare("INSERT INTO warehouses(name,region,capacity,services,contact) VALUES(?,?,?,?,?)");
   [
@@ -274,15 +279,18 @@ app.post("/api/listings", (req, res) => {
       }
     } catch {}
   }
-  const { product, category, quantity, unit, price, region, description, farmer, phone, grade } = req.body || {};
+  const { product, category, quantity, unit, price, region, description, farmer, phone, grade, min_order, image } = req.body || {};
   const qty = cleanNumber(quantity), cost = cleanNumber(price);
   if (!product || !qty || !cost) return res.status(400).json({ error: "Mahsulot, miqdor va narxni to'g'ri kiriting." });
   const farmerName = (farmer || u?.company || u?.name || "Fermer xo'jaligi").trim();
-  const fullDesc = [grade ? `Nav: ${grade}` : "", description || "", phone || u?.phone ? `Tel: ${phone || u?.phone}` : ""].filter(Boolean).join(" · ");
-  const r = db.prepare("INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description) VALUES(?,?,?,?,?,?,?,?,?)")
-    .run(u?.id || null, farmerName, product.trim(), category || "Meva-sabzavot", qty, unit || "kg", cost, region || u?.region || "O'zbekiston", fullDesc);
+  const phoneVal = (phone || u?.phone || "").trim();
+  const gradeVal = (grade || "1-nav").trim();
+  const minOrd = cleanNumber(min_order) || 100;
+  const r = db.prepare("INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order,image) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(u?.id || null, farmerName, product.trim(), category || "Meva-sabzavot", qty, unit || "kg", cost, region || u?.region || "O'zbekiston", (description || "").trim(), phoneVal, gradeVal, minOrd, image || "");
   res.status(201).json(db.prepare("SELECT * FROM listings WHERE id=?").get(r.lastInsertRowid));
 });
+
 
 app.post("/api/orders", (req, res) => {
   const { listing_id, buyer_name, buyer_contact, quantity } = req.body || {};
