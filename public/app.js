@@ -321,7 +321,8 @@ function tableListings(d) {
       <td><b>${esc(x.farmer)}</b><div class="muted">${esc(x.region)}${x.phone ? " · " + esc(x.phone) : ""}</div></td>
       <td><div><b>${Number(x.quantity).toLocaleString()} ${esc(x.unit || "kg")}</b></div><div style="margin-top:3px"><span class="pill">${esc(x.grade || "1-nav")}</span> <span class="muted">min: ${Number(x.min_order || 100)} kg</span></div></td>
       <td class="price" style="color:#34d399;font-weight:700">${Number(x.price).toLocaleString()} so'm/kg</td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="openOrderModal(${x.id})">Buyurtma</button>${callBtn}</div></td>
+       <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="orderItem(${x.id},'${esc(x.product).replace(/'/g,"\\'")}',${x.price},${x.quantity})">Buyurtma</button>${callBtn}</div></td>
+
     </tr>`;
   }).join("")}</tbody></table></div>`;
 }
