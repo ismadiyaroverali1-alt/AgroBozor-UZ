@@ -352,9 +352,11 @@ function tableListings(d) {
     const cleanTel = (x.phone || "").replace(/[^\d]/g, "");
       const callBtn = x.phone ? `<button type="button" class="btn secondary small" style="padding:9px 12px" data-farmer="${esc(x.farmer)}" data-phone="${esc(x.phone)}" data-product="${esc(x.product)}" onclick="showPhoneModal(this)">Qo'ng'iroq</button>` : "";
 
+      const fallbackBox = `<div style="width:100%;height:210px;background:linear-gradient(145deg,#0f172a 0%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34d399;gap:8px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span style="font-size:12px;color:#cbd5e1">${esc(x.category || "Qishloq xo'jaligi")}</span></div>`;
     const topMedia = x.image
-      ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:78vh;border-radius:12px\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)} — ${Number(x.price).toLocaleString()} so\\'m/${esc(x.unit || "kg")}</h3></div>')" title="Kattalashtirish" style="width:100%;height:210px;object-fit:cover;display:block;cursor:pointer">`
-      : `<div style="width:100%;height:210px;background:linear-gradient(145deg,#0f172a 0%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34d399;gap:8px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span style="font-size:12px;color:#cbd5e1">${esc(x.category || "Qishloq xo'jaligi")}</span></div>`;
+      ? `<img src="${x.image}" alt="" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fallbackBox)}')" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:78vh;border-radius:12px\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)} — ${Number(x.price).toLocaleString()} so\\'m/${esc(x.unit || "kg")}</h3></div>')" title="Kattalashtirish" style="width:100%;height:210px;object-fit:cover;display:block;cursor:pointer">`
+      : fallbackBox;
+ 
     return `<div style="background:#111827;border:1px solid #1e293b;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(0,0,0,.25)">
       <div style="position:relative;background:#0b0f19">
         ${topMedia}
