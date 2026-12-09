@@ -47,16 +47,16 @@ function updateUser(){
           </div>
 
           <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px">Boshqaruv</div>
-          <button onclick="closeUserMenu();showPage('profile')"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Shaxsiy kabinet</button>
+                 <button onclick="closeUserMenu();showPage('profile')"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Shaxsiy kabinet</button>
           <button onclick="closeUserMenu();openListingModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Yangi mahsulot joylash</button>
-          <button onclick="closeUserMenu();showPage('profile');setTimeout(()=>$('#myListingsTable')?.scrollIntoView({behavior:'smooth'}),150)"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Mening e'lonlarim</button>
-          <button onclick="closeUserMenu();showPage('profile');setTimeout(()=>$('#myIncomingOrders')?.scrollIntoView({behavior:'smooth'}),150)"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="m9 14 2 2 4-4"/></svg> Kelib tushgan buyurtmalar</button>
+          <button onclick="closeUserMenu();openMyListingsModal()"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Mening e'lonlarim</button>
+          <button onclick="closeUserMenu();openMyOrdersModal()"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="m9 14 2 2 4-4"/></svg> Kelib tushgan buyurtmalar</button>
 
           <div style="height:1px;background:#1e293b;margin:5px 0"></div>
           <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px">Sozlamalar va Hisob</div>
           <button onclick="closeUserMenu();openSettingsModal('profile')"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profil ma'lumotlari</button>
           <button onclick="closeUserMenu();openSettingsModal('security')"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Maxfiylik va parol</button>
-          <button onclick="closeUserMenu();toast('Barcha buyurtma va bozor bildirishnomalari faol!')"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Bildirishnomalar <span style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.16);color:#34d399;padding:1px 6px;border-radius:4px">Faol</span></button>
+          <button onclick="closeUserMenu();openNotificationsModal()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Bildirishnomalar <span style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.16);color:#34d399;padding:1px 6px;border-radius:4px">Faol</span></button>
           <button onclick="closeUserMenu();showPage('ai')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> AgroAI yordam markazi</button>
 
           <div style="height:1px;background:#1e293b;margin:5px 0"></div>
@@ -472,4 +472,71 @@ function toggleMobileMenu(force) {
 document.querySelectorAll('.nav button').forEach(btn => {
   btn.addEventListener('click', () => toggleMobileMenu(false));
 });
+async function openMyListingsModal() {
+  if (!currentUser) return openAuthModal();
+  modal(`<h2>Mening mahsulot e'lonlarim</h2><div id="modalMyListingsBody" class="empty">Yuklanmoqda...</div><div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn" onclick="closeModal();openListingModal()">+ Yangi e'lon qo'shish</button></div>`);
+  try {
+    const all = await api("/api/listings");
+    const mine = all.filter(x => x.user_id === currentUser.id || x.farmer === currentUser.name || (currentUser.company && x.farmer === currentUser.company));
+    const box = $("#modalMyListingsBody");
+    if (!mine.length) {
+      box.innerHTML = `<div class="empty">Sizda hali faol e'lonlar yo'q.</div>`;
+      return;
+    }
+    box.className = "table-wrap";
+    box.innerHTML = `<table class="table"><thead><tr><th>Mahsulot</th><th>Miqdor</th><th>Narx</th><th>Amal</th></tr></thead><tbody>${mine.map(l => `<tr><td><b>${esc(l.product)}</b><div class="muted">${esc(l.region)}</div></td><td>${Number(l.quantity).toLocaleString()} ${esc(l.unit || "kg")}</td><td class="price">${Number(l.price).toLocaleString()} so'm</td><td><button class="btn ghost small" style="color:#f87171" onclick="deleteMyListingFromModal(${l.id})">O'chirish</button></td></tr>`).join("")}</tbody></table>`;
+  } catch (e) { $("#modalMyListingsBody").innerHTML = `<div class="empty">Xatolik: ${esc(e.message)}</div>`; }
+}
+
+async function deleteMyListingFromModal(id) {
+  try {
+    await api(`/api/listings/${id}`, { method: "DELETE" });
+    toast("E'lon o'chirildi");
+    openMyListingsModal();
+    if (typeof loadListings === "function") loadListings();
+  } catch (e) { toast(e.message); }
+}
+
+async function openMyOrdersModal() {
+  if (!currentUser) return openAuthModal();
+  modal(`<h2>Kelib tushgan buyurtmalar</h2><div id="modalMyOrdersBody" class="empty">Yuklanmoqda...</div><div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button></div>`);
+  try {
+    const [orders, listings] = await Promise.all([api("/api/orders"), api("/api/listings")]);
+    const myIds = new Set(listings.filter(x => x.user_id === currentUser.id || x.farmer === currentUser.name || (currentUser.company && x.farmer === currentUser.company)).map(x => x.id));
+    const mine = orders.filter(o => myIds.has(o.listing_id));
+    const box = $("#modalMyOrdersBody");
+    if (!mine.length) {
+      box.innerHTML = `<div class="empty">Hozircha mahsulotlaringizga buyurtma tushmagan.</div>`;
+      return;
+    }
+    box.className = "table-wrap";
+    box.innerHTML = `<table class="table"><thead><tr><th>Xaridor</th><th>Miqdor</th><th>Jami</th><th>Holat</th></tr></thead><tbody>${mine.map(o => `<tr><td><b>${esc(o.buyer_name)}</b><div class="muted">${esc(o.buyer_contact || "")}</div></td><td>${Number(o.quantity).toLocaleString()} kg</td><td class="price">${Number(o.total).toLocaleString()} so'm</td><td><select style="padding:5px 8px;border-radius:6px;background:#090d16;color:#34d399;border:1px solid #334155" onchange="updateOrderStatusModal(${o.id},this.value)">${["Yangi","Tasdiqlandi","Yetkazilmoqda","Yakunlandi"].map(s => `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`;
+  } catch (e) { $("#modalMyOrdersBody").innerHTML = `<div class="empty">Xatolik: ${esc(e.message)}</div>`; }
+}
+
+async function updateOrderStatusModal(id, status) {
+  try {
+    await api(`/api/orders/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+    toast("Buyurtma holati yangilandi: " + status);
+  } catch (e) { toast(e.message); }
+}
+
+async function openNotificationsModal() {
+  if (!currentUser) return openAuthModal();
+  modal(`<h2>Bildirishnomalar markazi</h2><div id="modalNotifBody" class="empty">Yuklanmoqda...</div><div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button></div>`);
+  try {
+    const [orders, listings] = await Promise.all([api("/api/orders"), api("/api/listings")]);
+    const myIds = new Set(listings.filter(x => x.user_id === currentUser.id || x.farmer === currentUser.name || (currentUser.company && x.farmer === currentUser.company)).map(x => x.id));
+    const myOrders = orders.filter(o => myIds.has(o.listing_id)).slice(0, 5);
+    const items = [
+      ...myOrders.map(o => `<div class="msg" style="border-left:3px solid #10b981"><b>Yangi buyurtma (#${o.id}):</b> ${esc(o.buyer_name)} — ${Number(o.quantity).toLocaleString()} kg (${Number(o.total).toLocaleString()} so'm). Holat: <span class="pill">${esc(o.status)}</span></div>`),
+      `<div class="msg" style="border-left:3px solid #34d399"><b>Tizim xabari:</b> AgroBozor UZ B2B hisobingiz (${esc(currentUser.company || currentUser.name)}) faol holatda.</div>`,
+      `<div class="msg" style="border-left:3px solid #3b82f6"><b>Bozor yangiligi:</b> Platformada hozir ${listings.length} ta faol ulgurji mahsulot taklifi mavjud.</div>`
+    ];
+    const box = $("#modalNotifBody");
+    box.className = "";
+    box.innerHTML = `<div style="display:grid;gap:8px;max-height:340px;overflow-y:auto">${items.join("")}</div>`;
+  } catch (e) { $("#modalNotifBody").innerHTML = `<div class="empty">Bildirishnomalarni yuklab bo'lmadi.</div>`; }
+}
+
 
