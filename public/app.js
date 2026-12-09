@@ -26,7 +26,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
 function updateUser(){
   const uBox = $(".user");
   if(currentUser){
-    const roleName = currentUser.role === "buyer" ? "Xaridor" : "Fermer";
+    const roleName = currentUser.role === "buyer" ? "Ulgurji Xaridor" : "Tasdiqlangan Fermer";
     const avHtml = currentUser.avatar ? `<img src="${currentUser.avatar}" alt="Avatar">` : esc(currentUser.name[0].toUpperCase());
     uBox.innerHTML = `
       <div class="user-wrap">
@@ -36,18 +36,34 @@ function updateUser(){
           <span class="pill">${roleName}</span>
           <svg viewBox="0 0 24 24" style="width:14px;height:14px;color:#94a3b8"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
-        <div id="userDropdown" class="dropdown hidden">
-          <div class="drop-head">
-            <b>${esc(currentUser.name)}</b>
-            <small>${esc(currentUser.company || currentUser.email)}</small>
+        <div id="userDropdown" class="dropdown hidden" style="width:275px">
+          <div class="drop-head" style="display:flex;align-items:center;gap:10px;padding:12px">
+            <div class="avatar" style="width:38px;height:38px;font-size:14px;flex-shrink:0">${avHtml}</div>
+            <div style="min-width:0">
+              <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.name)}</b>
+              <small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.company || currentUser.email)}</small>
+              <span style="display:inline-block;margin-top:4px;font-size:10px;color:#34d399;background:rgba(16,185,129,0.12);padding:2px 6px;border-radius:4px;font-weight:600">${esc(currentUser.region || "O'zbekiston")} · ${roleName}</span>
+            </div>
           </div>
+
+          <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px">Boshqaruv</div>
           <button onclick="closeUserMenu();showPage('profile')"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Shaxsiy kabinet</button>
+          <button onclick="closeUserMenu();openListingModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Yangi mahsulot joylash</button>
+          <button onclick="closeUserMenu();showPage('profile');setTimeout(()=>$('#myListingsTable')?.scrollIntoView({behavior:'smooth'}),150)"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Mening e'lonlarim</button>
+          <button onclick="closeUserMenu();showPage('profile');setTimeout(()=>$('#myIncomingOrders')?.scrollIntoView({behavior:'smooth'}),150)"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="m9 14 2 2 4-4"/></svg> Kelib tushgan buyurtmalar</button>
+
+          <div style="height:1px;background:#1e293b;margin:5px 0"></div>
+          <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px">Sozlamalar va Hisob</div>
           <button onclick="closeUserMenu();openSettingsModal('profile')"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profil ma'lumotlari</button>
           <button onclick="closeUserMenu();openSettingsModal('security')"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Maxfiylik va parol</button>
-          <div style="height:1px;background:#1e293b;margin:4px 0"></div>
-          <button class="danger" onclick="closeUserMenu();logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg> Hisobdan chiqish</button>
+          <button onclick="closeUserMenu();toast('Barcha buyurtma va bozor bildirishnomalari faol!')"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Bildirishnomalar <span style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.16);color:#34d399;padding:1px 6px;border-radius:4px">Faol</span></button>
+          <button onclick="closeUserMenu();showPage('ai')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> AgroAI yordam markazi</button>
+
+          <div style="height:1px;background:#1e293b;margin:5px 0"></div>
+          <button class="danger" onclick="closeUserMenu();logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Hisobdan chiqish</button>
         </div>
       </div>`;
+
   } else {
     uBox.innerHTML = `<div class="avatar" id="avatar">A</div><span id="userLabel">Mehmon rejimi</span><button class="btn small" id="authBtn" onclick="openAuthModal()">Kirish</button>`;
   }
