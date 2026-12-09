@@ -242,42 +242,90 @@ function openAuthModal(defaultMode="login"){
   };
 }
 
-function openListingModal(){
-  if(!currentUser){
-    toast("E'lon joylash uchun avval hisobga kiring yoki ro'yxatdan o'ting");
-    return openAuthModal("register");
-  }
-  const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Navoiy viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Jizzax viloyati","Sirdaryo viloyati","Xorazm viloyati","Qoraqalpog'iston"].map(r=>`<option value="${r}" ${currentUser.region===r?'selected':''}>${r}</option>`).join("");
-  modal(`
-    <h2>Yangi mahsulot e'loni</h2>
+function openListingModal() {
+  const regions = ["Toshkent viloyati","Toshkent shahri","Samarqand viloyati","Farg'ona viloyati","Andijon viloyati","Namangan viloyati","Buxoro viloyati","Xorazm viloyati","Qashqadaryo viloyati","Surxondaryo viloyati","Sirdaryo viloyati","Jizzax viloyati","Navoiy viloyati","Qoraqalpog'iston"].map(r => `<option ${currentUser?.region===r?"selected":""}>${r}</option>`).join("");
+  modal(`<h2>Yangi mahsulot e'loni joylash</h2>
     <form id="listingForm">
-      <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Qizil olma, Pomidor, Kartoshka"></div>
       <div class="form-grid">
-        <div class="field"><label>Kategoriya</label><select name="category"><option>Meva</option><option>Sabzavot</option><option>Poliz ekinlari</option><option>Don va dukkaklilar</option><option>Quritilgan meva</option><option>Boshqa</option></select></div>
+        <div class="field"><label>Mahsulot nomi</label><input name="product" required placeholder="Masalan: Olma (Golden)"></div>
+        <div class="field"><label>Kategoriya</label><select name="category"><option>Meva</option><option>Sabzavot</option><option>Poliz</option><option>Don va dukkakli</option><option>Quruq meva</option></select></div>
+        <div class="field"><label>Sifat navi</label><select name="grade"><option>Eksportbop</option><option selected>1-nav</option><option>2-nav</option></select></div>
         <div class="field"><label>Hudud</label><select name="region">${regions}</select></div>
-        <div class="field"><label>Miqdor (kg)</label><input name="quantity" type="number" min="1" required placeholder="1000"></div>
+        <div class="field"><label>Umumiy miqdor (kg)</label><input name="quantity" type="number" min="1" required placeholder="5000"></div>
+        <div class="field"><label>Minimal buyurtma (kg)</label><input name="min_order" type="number" min="1" value="100" required></div>
         <div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required placeholder="8500"></div>
+        <div class="field"><label>Aloqa telefoni</label><input name="phone" required value="${esc(currentUser?.phone || "+998")}" placeholder="+998 90 123 45 67"></div>
       </div>
-      <div class="field"><label>Qo'shimcha izoh (navi, qadoqlash, yetkazib berish)</label><textarea name="description" rows="2" placeholder="Masalan: Saralangan, yashiklarda tayyor"></textarea></div>
+      <div class="field"><label>Mahsulot rasmi (ixtiyoriy)</label><input type="file" id="listingImgInput" accept="image/*"></div>
+      <div class="field"><label>Qo'shimcha izoh (qadoqlash, yetkazib berish)</label><textarea name="description" rows="2" placeholder="Sovutkichli ombordan, yashiklarda tayyor..."></textarea></div>
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick="closeModal()">Bekor qilish</button>
-        <button class="btn">E'lonni joylash</button>
+        <button class="btn" id="submitListingBtn">E'lonni joylash</button>
       </div>
-    </form>
-  `);
+    </form>`);
   $("#listingForm").onsubmit = async e => {
     e.preventDefault();
+    const btn = $("#submitListingBtn");
+    btn.textContent = "Yuklanmoqda...";
     try {
-      await api("/api/listings", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+      const fd = Object.fromEntries(new FormData(e.target));
+      const file = $("#listingImgInput")?.files?.[0];
+      if (file) {
+        fd.image = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const scale = Math.min(420 / img.width, 1);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.72));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      await api("/api/listings", { method: "POST", body: JSON.stringify(fd) });
       closeModal(); toast("Mahsulot e'loni muvaffaqiyatli joylandi!");
       loadListings(); loadDashboard(); loadCommunitySummary();
-    } catch (err) { toast(err.message); }
+    } catch (err) {
+      btn.textContent = "E'lonni joylash";
+      toast(err.message);
+    }
   };
 }
 
 
-async function loadListings(){try{let d=await api("/api/listings?q="+encodeURIComponent($("#marketSearch")?.value||""));const sort=$("#marketSort")?.value;if(sort==="low")d.sort((a,b)=>a.price-b.price);if(sort==="high")d.sort((a,b)=>b.price-a.price);$("#marketTable").innerHTML=tableListings(d);$("#homeListings").innerHTML=tableListings(d.slice(0,4));}catch(e){$("#marketTable").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-function tableListings(d){if(!d.length)return '<div class="empty">Hozircha e’lon topilmadi.</div>';return `<div class="table-wrap"><table class="table"><thead><tr><th>MAHSULOT</th><th>FERMER / HUDUD</th><th>MIQDOR</th><th>NARX</th><th>AMAL</th></tr></thead><tbody>${d.map(x=>`<tr><td><b>${esc(x.product)}</b><div class="muted">${esc(x.category)}</div></td><td>${esc(x.farmer)}<div class="muted">${esc(x.region)}</div></td><td>${money(x.quantity).replace(" so'm","")} ${esc(x.unit)}</td><td class="price">${money(x.price)}</td><td><button class="btn small" onclick="orderItem(${x.id},'${esc(x.product).replace(/'/g,"\\'")}',${x.price},${x.quantity})">Buyurtma</button> <button class="btn secondary small" onclick="bidItem(${x.id})">Taklif</button></td></tr>`).join("")}</tbody></table></div>`}
+async function loadListings() {
+  try {
+    let d = await api("/api/listings?q=" + encodeURIComponent($("#marketSearch")?.value || ""));
+    const sort = $("#marketSort")?.value;
+    if (sort === "low") d.sort((a, b) => a.price - b.price);
+    if (sort === "high") d.sort((a, b) => b.price - a.price);
+    if ($("#marketTable")) $("#marketTable").innerHTML = tableListings(d);
+    if ($("#homeListings")) $("#homeListings").innerHTML = tableListings(d.slice(0, 6));
+  } catch (e) {}
+}
+
+function tableListings(d) {
+  if (!d.length) return `<div class="empty">Hozircha e'lon topilmadi.</div>`;
+  return `<div class="table-wrap"><table class="table"><thead><tr><th>Mahsulot</th><th>Fermer / Hudud</th><th>Hajm va Nav</th><th>Narx</th><th>Tezkor B2B aloqa</th></tr></thead><tbody>${d.map(x => {
+    const imgTag = x.image ? `<img src="${x.image}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #334155;flex-shrink:0">` : `<div style="width:44px;height:44px;border-radius:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#34d399;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0">${esc((x.product||"M")[0].toUpperCase())}</div>`;
+    const cleanTel = (x.phone || "").replace(/[^+\d]/g, "");
+    const callBtn = cleanTel ? `<a href="tel:${cleanTel}" class="btn secondary small" style="text-decoration:none">Qo'ng'iroq</a>` : "";
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">${imgTag}<div><b>${esc(x.product)}</b><div class="muted">${esc(x.description || x.category || "")}</div></div></div></td>
+      <td><b>${esc(x.farmer)}</b><div class="muted">${esc(x.region)}${x.phone ? " · " + esc(x.phone) : ""}</div></td>
+      <td><div><b>${Number(x.quantity).toLocaleString()} ${esc(x.unit || "kg")}</b></div><div style="margin-top:3px"><span class="pill">${esc(x.grade || "1-nav")}</span> <span class="muted">min: ${Number(x.min_order || 100)} kg</span></div></td>
+      <td class="price" style="color:#34d399;font-weight:700">${Number(x.price).toLocaleString()} so'm/kg</td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="openOrderModal(${x.id})">Buyurtma</button>${callBtn}</div></td>
+    </tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
 async function loadCommunitySummary(){
   try{
     const d=await api("/api/listings");
