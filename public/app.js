@@ -320,8 +320,12 @@ async function loadListings() {
     if ($("#homeListings")) $("#homeListings").innerHTML = tableListings(d.slice(0, 6));
   } catch (e) {}
 }
-function showPhoneModal(btn, farmer, phone, product) {
-  const clean = (phone || "").replace(/[^\d+]/g, "");
+function showPhoneModal(btn) {
+  const farmer = btn?.dataset?.farmer || "Fermer xo'jaligi";
+  const phone = btn?.dataset?.phone || "";
+  const product = btn?.dataset?.product || "";
+  const clean = phone.replace(/[^\d+]/g, "");
+
   if (btn) {
     btn.textContent = phone;
     btn.style.borderColor = "#10b981";
@@ -346,7 +350,7 @@ function tableListings(d) {
   if (!d.length) return `<div class="empty">Hozircha e'lon topilmadi.</div>`;
   return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:18px">${d.map(x => {
     const cleanTel = (x.phone || "").replace(/[^\d]/g, "");
-    const callBtn = x.phone ? `<button type="button" class="btn secondary small" style="padding:9px 12px" onclick="showPhoneModal(this,'${esc(x.farmer).replace(/'/g,"\\'")}','${esc(x.phone).replace(/'/g,"\\'")}','${esc(x.product).replace(/'/g,"\\'")}')">Qo'ng'iroq</button>` : "";
+      const callBtn = x.phone ? `<button type="button" class="btn secondary small" style="padding:9px 12px" data-farmer="${esc(x.farmer)}" data-phone="${esc(x.phone)}" data-product="${esc(x.product)}" onclick="showPhoneModal(this)">Qo'ng'iroq</button>` : "";
 
     const topMedia = x.image
       ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:78vh;border-radius:12px\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)} — ${Number(x.price).toLocaleString()} so\\'m/${esc(x.unit || "kg")}</h3></div>')" title="Kattalashtirish" style="width:100%;height:210px;object-fit:cover;display:block;cursor:pointer">`
