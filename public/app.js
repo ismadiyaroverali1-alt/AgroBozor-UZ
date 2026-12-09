@@ -320,12 +320,34 @@ async function loadListings() {
     if ($("#homeListings")) $("#homeListings").innerHTML = tableListings(d.slice(0, 6));
   } catch (e) {}
 }
+function showPhoneModal(btn, farmer, phone, product) {
+  const clean = (phone || "").replace(/[^\d+]/g, "");
+  if (btn) {
+    btn.textContent = phone;
+    btn.style.borderColor = "#10b981";
+    btn.style.color = "#34d399";
+  }
+  if (navigator.clipboard && phone) navigator.clipboard.writeText(phone).catch(() => {});
+  modal(`<div style="text-align:center;padding:8px 0">
+    <div style="width:48px;height:48px;border-radius:50%;background:rgba(16,185,129,.15);color:#10b981;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </div>
+    <h3 style="margin:0 0 4px">${esc(farmer)}</h3>
+    <div class="muted" style="font-size:13px;margin-bottom:14px">${esc(product)}</div>
+    <div style="font-size:22px;font-weight:800;color:#34d399;background:#0b0f19;border:1px solid #1e293b;padding:12px;border-radius:10px;letter-spacing:.5px;margin-bottom:14px">${esc(phone)}</div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button type="button" class="btn secondary" onclick="navigator.clipboard?.writeText('${esc(phone)}');this.textContent='Nusxalandi!'">Nusxalash</button>
+      <a href="tel:${clean}" class="btn" style="text-decoration:none">Qo'ng'iroq qilish</a>
+    </div>
+  </div>`);
+}
 
 function tableListings(d) {
   if (!d.length) return `<div class="empty">Hozircha e'lon topilmadi.</div>`;
   return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:18px">${d.map(x => {
     const cleanTel = (x.phone || "").replace(/[^\d]/g, "");
-    const callBtn = cleanTel ? `<a href="tel:${cleanTel}" class="btn secondary small" style="text-decoration:none;padding:9px 12px">Qo'ng'iroq</a>` : "";
+    const callBtn = x.phone ? `<button type="button" class="btn secondary small" style="padding:9px 12px" onclick="showPhoneModal(this,'${esc(x.farmer).replace(/'/g,"\\'")}','${esc(x.phone).replace(/'/g,"\\'")}','${esc(x.product).replace(/'/g,"\\'")}')">Qo'ng'iroq</button>` : "";
+
     const topMedia = x.image
       ? `<img src="${x.image}" alt="${esc(x.product)}" onclick="modal('<div style=text-align:center><img src=\\'${x.image}\\' style=\\'max-width:100%;max-height:78vh;border-radius:12px\\'><h3 style=\\'margin-top:12px\\'>${esc(x.product)} — ${Number(x.price).toLocaleString()} so\\'m/${esc(x.unit || "kg")}</h3></div>')" title="Kattalashtirish" style="width:100%;height:210px;object-fit:cover;display:block;cursor:pointer">`
       : `<div style="width:100%;height:210px;background:linear-gradient(145deg,#0f172a 0%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34d399;gap:8px"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span style="font-size:12px;color:#cbd5e1">${esc(x.category || "Qishloq xo'jaligi")}</span></div>`;
