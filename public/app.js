@@ -444,3 +444,16 @@ async function saveProfileNow() {
     if (btn) btn.textContent = "O'zgarishlarni saqlash";
   }
 }
+function toggleMobileMenu(force) {
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('sideBackdrop');
+  if (!sidebar) return;
+  const open = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', open);
+  if (backdrop) backdrop.classList.toggle('show', open);
+}
+
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => toggleMobileMenu(false));
+});
+
