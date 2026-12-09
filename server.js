@@ -109,25 +109,28 @@ CREATE TABLE IF NOT EXISTS messages (
 
 const count = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;
 if (!count) {
-  const add = db.prepare("INSERT INTO listings(farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order) VALUES(?,?,?,?,?,?,?,?,?,?,?)");
+  const add = db.prepare("INSERT INTO listings(farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order,image) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)");
   [
-    ["Azizbek fermer xo'jaligi", "Olma (Golden)", "Meva", 12000, "kg", 8500, "Toshkent viloyati", "Saralangan, eksport qutilarda tayyor.", "+998901234501", "Eksportbop", 500],
-    ["Baraka Agro", "Uzum (Husayni)", "Meva", 8000, "kg", 12000, "Samarqand viloyati", "Sovutkichli omborda saqlangan yangi hosil.", "+998915551202", "Eksportbop", 300],
-    ["Yangi Hayot issiqxonasi", "Pomidor (Pushti)", "Sabzavot", 5000, "kg", 6500, "Farg'ona viloyati", "Issiqxonada yetishtirilgan, qattiq va sersuv.", "+998937773403", "1-nav", 200],
-    ["Zamin fermer", "Piyoz", "Sabzavot", 15000, "kg", 3200, "Andijon viloyati", "Quruq, to'r qoplarda ulgurji yuklashga tayyor.", "+998946008804", "1-nav", 1000],
-    ["Sirdaryo Poliz", "Qovun (Mirzacho'l)", "Poliz", 10000, "kg", 4800, "Sirdaryo viloyati", "Shirin, eksport va ichki bozor uchun.", "+998974449905", "Eksportbop", 500],
-    ["Surxon Agro Eksport", "Karam (Ertagi)", "Sabzavot", 18000, "kg", 2900, "Surxondaryo viloyati", "Daladan to'g'ridan-to'g'ri yuklab beriladi.", "+998998112206", "1-nav", 1000]
+       ["Azizbek fermer xo'jaligi", "Olma (Golden)", "Meva", 12000, "kg", 8500, "Toshkent viloyati", "Eksportbop sara saralangan olma", "+998901234501", "Eksportbop", 500, "https://unsplash.com"],
+    ["Baraka Agro", "Uzum (Husayni)", "Meva", 8000, "kg", 12000, "Samarqand viloyati", "Sovutkichli omborda saqlangan yangi hosil", "+998915551202", "Eksportbop", 300, "https://unsplash.com"],
+    ["Yangi Hayot issiqxonasi", "Pomidor (Pushti)", "Sabzavot", 5000, "kg", 6500, "Farg'ona viloyati", "Issiqxonada yetishtirilgan, qattiq va sersuv", "+998937773403", "1-nav", 200, "https://unsplash.com"],
+    ["Zamin Fermer", "Piyoz", "Sabzavot", 15000, "kg", 3200, "Andijon viloyati", "Quruq, saqlashga chidamli yirik piyoz", "+998944445604", "1-nav", 1000, "https://unsplash.com"],
+    ["Sirdaryo Poliz", "Qovun (Mirzacho'l)", "Poliz", 10000, "kg", 4800, "Sirdaryo viloyati", "Shirin va xushbo'y eksportbop qovun", "+998973337805", "Eksportbop", 500, "https://unsplash.com"],
+    ["Surxon Agro Eksport", "Karam (Ertagi)", "Sabzavot", 18000, "kg", 2900, "Surxondaryo viloyati", "Daladan to'g'ridan-to'g'ri yuklab beriladi", "+998998112206", "1-nav", 1000, "https://unsplash.com"]
+
   ].forEach(x => add.run(...x));
 }
-
 
 if (db.prepare("SELECT COUNT(*) AS n FROM warehouses").get().n === 0) {
   const add = db.prepare("INSERT INTO warehouses(name,region,capacity,services,contact) VALUES(?,?,?,?,?)");
   [
-    ["Samarqand Agro Ombor", "Samarqand viloyati", "500 tonna", "Sovutish, saralash", "+998 90 000 00 01"],
-    ["Toshkent logistika ombori", "Toshkent viloyati", "300 tonna", "Sovutish, qadoqlash", "+998 90 000 00 02"]
+    ["Samarqand Agro Ombor", "Samarqand viloyati", "500 tonna", "Sovutish (-2°C...+8°C), saralash, qadoqlash", "+998 90 111 22 33"],
+    ["Toshkent Logistika Ombori", "Toshkent viloyati", "800 tonna", "Sovutish, eksport bojxona va fitosanitariya hujjatlari", "+998 90 444 55 66"],
+    ["Farg'ona Vodiy Cold Chain", "Farg'ona viloyati", "650 tonna", "Gaz muhitida (ULO) uzoq muddatli saqlash, kalibrlash", "+998 91 650 77 88"],
+    ["Surxon Eksport Terminali", "Surxondaryo viloyati", "1 200 tonna", "Tezkor sovutish (pre-cooling), ref-konteyner yuklash", "+998 99 800 99 11"]
   ].forEach(x => add.run(...x));
 }
+
 if (db.prepare("SELECT COUNT(*) AS n FROM group_buys").get().n === 0) {
   db.prepare("INSERT INTO group_buys(title,product,target_quantity,current_quantity,region,organizer) VALUES(?,?,?,?,?,?)")
     .run("Birgalikda o'g'it xaridi", "Organik o'g'it", 10000, 4200, "Jizzax viloyati", "AgroHamkor guruhi");
