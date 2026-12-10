@@ -359,6 +359,17 @@ app.patch("/api/orders/:id", auth, (req, res) => {
   db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(status, req.params.id);
   res.json({ ok: true });
 });
+app.get("/api/export/buyers", (req, res) => {
+  res.json(db.prepare("SELECT * FROM export_inquiries ORDER BY id DESC").all());
+});
+app.post("/api/export/inquiries", (req, res) => {
+  const { buyer_company, country, product, quantity, target_price, contact, message } = req.body || {};
+  if (!product) return res.status(400).json({ error: "Mahsulot nomini kiriting." });
+  const r = db.prepare("INSERT INTO export_inquiries(buyer_company,country,product,quantity,target_price,contact,message,status) VALUES (?,?,?,?,?,?,?,?)")
+    .run(buyer_company || "O'zbekiston eksportyori", country || "O'zbekiston", product, Number(quantity) || 0, Number(target_price) || 0, contact || "", message || "", "Taklif yuborildi");
+  res.status(201).json(db.prepare("SELECT * FROM export_inquiries WHERE id = ?").get(r.lastInsertRowid));
+});
+
 
 app.get("/api/warehouses", (req, res) => res.json(db.prepare("SELECT * FROM warehouses ORDER BY id DESC").all()));
 app.post("/api/warehouses", auth, (req, res) => {
