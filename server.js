@@ -130,6 +130,18 @@ if (db.prepare("SELECT COUNT(*) AS n FROM warehouses").get().n === 0) {
     ["Surxon Eksport Terminali", "Surxondaryo viloyati", "1 200 tonna", "Tezkor sovutish (pre-cooling), ref-konteyner yuklash", "+998 99 800 99 11"]
   ].forEach(x => add.run(...x));
 }
+if (db.prepare("SELECT COUNT(*) AS n FROM export_inquiries").get().n === 0) {
+  const addExp = db.prepare("INSERT INTO export_inquiries(buyer_company,country,product,quantity,target_price,contact,message,status) VALUES (?,?,?,?,?,?,?,?)");
+  [
+    ["Magnit Agro Import LLC", "Rossiya (Moskva)", "Yangi uzum (Husayni / Qora kishmish)", 40000, 14500, "+7 495 926-44-10 | agro@magnit-import.ru", "Refrijerator fura orqali DDP Moskva sharti bilan, fitosanitar sertifikat talab qilinadi.", "Faol so'rov"],
+    ["Almaty Fresh Trade TOO", "Qozog'iston (Olmaota)", "Issiqxona pomidori (Pushti, 1-nav)", 25000, 11000, "+7 727 312-88-90 | import@almatyfresh.kz", "Haftalik muntazam yetkazib berish, 8-10 kg li karton qutilarda qadoqlangan.", "Faol so'rov"],
+    ["Gulf Oasis Foodstuff Trading", "BAA (Dubay)", "Gilos (Bull's Heart, 28+ mm)", 15000, 38000, "+971 4 388-5120 | procurement@gulfoasis.ae", "Avia-kargo (Toshkent - Dubay) uchun 2-5 kg li sovutilgan eksport qutilarda.", "Faol so'rov"],
+    ["Xinjiang SilkRoad Dried Fruits Co.", "Xitoy (Urumchi)", "Quritilgan o'rik (Subxoni) va mayiz", 60000, 29000, "+86 991 452-7719 | trade@xjsilkroad.cn", "Xorgos chegara posti orqali, namlik darajasi 16% dan oshmasligi shart.", "Faol so'rov"],
+    ["Anadolu Kuruyemiş A.Ş.", "Turkiya (Istanbul)", "Tozalangan yong'oq mag'zi (Yarimtalik)", 20000, 62000, "+90 212 544-1900 | satin@anadolukuru.com.tr", "Vakuum paketlarda 10 kg dan qadoqlangan, sifat laboratoriyasi xulosasi bilan.", "Faol so'rov"],
+    ["Seoul Green Valley Corp.", "Janubiy Koreya (Seul)", "Qovun (Mirzacho'l / Torpeda)", 18000, 9500, "+82 2 6011-8430 | global@seoulgreen.kr", "Maxsus zarbaga chidamli to'rli qutilarda, shakar miqdori (Brix) 14%+ bo'lishi kerak.", "Faol so'rov"]
+  ].forEach(x => addExp.run(...x));
+}
+
 
 if (db.prepare("SELECT COUNT(*) AS n FROM group_buys").get().n === 0) {
   db.prepare("INSERT INTO group_buys(title,product,target_quantity,current_quantity,region,organizer) VALUES(?,?,?,?,?,?)")
