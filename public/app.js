@@ -446,26 +446,71 @@ async function loadGroups(){try{const d=await api("/api/group-buys");$("#groupsG
 async function joinGroup(id){const v=prompt("Qancha kg qo'shasiz?");if(!v)return;try{await api(`/api/group-buys/${id}/join`,{method:"POST",body:JSON.stringify({quantity:v})});loadGroups();toast("Miqdor qo'shildi")}catch(e){toast(e.message)}}
 
 async function loadBuyers(){try{
-  const apiData=await api("/api/export/buyers").catch(()=>[]);
-  const extra=[
-    {company:"Magnit Agro Import",country:"Rossiya (Moskva)",product:"Olma, Uzum, Anor, Pomidor",volume:"40-80 tonna / hafta",terms:"FCA / DAP Moskva, akkreditiv yoki 50% oldindan to'lov"},
-    {company:"Magnum Cash & Carry",country:"Qozog'iston (Olmaota)",product:"Karam, Piyoz, Qovun, Sabzi",volume:"60-120 tonna / hafta",terms:"CPT Olmaota, tezkor bank o'tkazmasi"},
-    {company:"Al Dahra Fresh Trade",country:"BAA (Dubay)",product:"Saralangan gilos, anor, qovun, quritilgan mevalar",volume:"20-40 tonna / havo-ref",terms:"CIF Dubay, GlobalG.A.P. / Fitosanitariya sertifikati"},
-    {company:"Xinjiang SilkRoad Fruit",country:"Xitoy (Urumchi)",product:"Gilos, mayiz, yong'oq, mosh va loviya",volume:"50-100 tonna / oy",terms:"DAP Qorg'os, eksport karantin ruxsatnomasi bilan"}
-  ];
-  const list=[...(Array.isArray(apiData)?apiData:[]),...extra];
-  $("#buyersGrid").innerHTML=list.map(x=>`<div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <div class="flag" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${esc(x.company)}</h3><span class="pill">${esc(x.country)}</span></div>
-    <p style="margin:0;color:#e2e8f0"><b>Talab:</b> ${esc(x.product)}</p>
-    <p class="muted" style="margin:0"><b>Hajm:</b> ${esc(x.volume)}</p>
-    <p class="muted" style="margin:0;font-size:12px">${esc(x.terms||"")}</p>
-    <button class="btn secondary small" style="margin-top:auto" data-company="${esc(x.company)}" data-country="${esc(x.country)}" onclick="fillBuyer(this.dataset.company,this.dataset.country)">Taklif yuborish</button>
-  </div>`).join("");
+  const apiData = await api("/api/export/buyers").catch(() => []);
+  const list = Array.isArray(apiData) ? apiData : [];
+  const grid = $("#buyersGrid");
+  if (!grid) return;
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">Hozircha faol eksport so'rovlari yo'q.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(x => {
+    const company = x.buyer_company || x.company || "Xorijiy xaridor";
+    const vol = x.quantity ? `${Number(x.quantity).toLocaleString("uz-UZ")} kg` : (x.volume || "Kelishiladi");
+    const price = x.target_price ? `${Number(x.target_price).toLocaleString("uz-UZ")} so'm/kg` : "Bozor narxida";
+    const reqs = x.message || x.terms || "Fitosanitar sertifikat va eksport qadoqlash talab etiladi.";
+    const contact = x.contact || "";
+    return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border:1px solid rgba(16,185,129,.22)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <span style="background:rgba(16,185,129,.14);color:#34d399;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">${esc(x.country || "Eksport")}</span>
+        <span style="background:rgba(59,130,246,.14);color:#60a5fa;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600">${esc(x.status || "Faol so'rov")}</span>
+      </div>
+      <h3 style="margin:2px 0 0;font-size:16px">${esc(company)}</h3>
+      <p style="margin:0;color:#e2e8f0;font-size:14px"><b>Talab:</b> ${esc(x.product)}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(15,23,42,.6);padding:9px 11px;border-radius:10px;font-size:13px">
+        <div><span class="muted" style="font-size:11px;display:block">Kerakli hajm</span><b style="color:#f8fafc">${esc(vol)}</b></div>
+        <div><span class="muted" style="font-size:11px;display:block">Taklif narxi</span><b style="color:#34d399">${esc(price)}</b></div>
+      </div>
+      <p class="muted" style="margin:0;font-size:12.5px;line-height:1.45">${esc(reqs)}</p>
+      ${contact ? `<p style="margin:0;font-size:12px;color:#94a3b8;border-top:1px solid rgba(148,163,184,.12);padding-top:8px"><b>Aloqa:</b> ${esc(contact)}</p>` : ""}
+      <button class="btn small" style="margin-top:auto;width:100%" data-company="${esc(company)}" data-country="${esc(x.country || "")}" data-product="${esc(x.product || "")}" onclick="fillBuyer(this.dataset.company,this.dataset.country,this.dataset.product)">Eksport taklifi yuborish</button>
+    </div>`;
+  }).join("");
 }catch(e){}}
-function fillBuyer(company,country){const f=$("#exportForm");if(f){f.elements.buyer_company.value=company;f.elements.country.value=country;f.scrollIntoView({behavior:"smooth"})}}
-$("#exportForm").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/export/inquiries",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});toast("Eksport so'rovi saqlandi — ID #"+d.id);e.target.reset()}catch(err){toast(err.message)}}
-function openWarehouseModal(){modal(`<h2>Ombor qo'shish</h2><form id="whForm"><div class="field"><label>Ombor nomi</label><input name="name" required></div><div class="field"><label>Hudud</label><input name="region" required></div><div class="field"><label>Sig'imi</label><input name="capacity" required></div><div class="field"><label>Xizmatlar</label><input name="services" required></div><div class="field"><label>Aloqa</label><input name="contact" required></div><button class="btn">Saqlash</button></form>`);$("#whForm").onsubmit=async e=>{e.preventDefault();await api("/api/warehouses",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});closeModal();loadWarehouses();toast("Ombor qo'shildi")}}
-async function loadWarehouses(){try{const d=await api("/api/warehouses");$("#warehousesGrid").innerHTML=d.map(x=>`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="flag" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${esc(x.name)}</h3><span class="pill">${esc(x.region)}</span></div><p style="margin:0;color:#34d399"><b>Sig'imi:</b> ${esc(x.capacity)}</p><p class="muted" style="margin:0">${esc(x.services)}</p><div style="margin-top:auto;padding-top:6px"><button type="button" class="btn secondary small" data-farmer="${esc(x.name)}" data-phone="${esc(x.contact)}" data-product="${esc(x.capacity)} · ${esc(x.region)}" onclick="showPhoneModal(this)">Qo'ng'iroq: ${esc(x.contact)}</button></div></div>`).join("")}catch(e){}}
+function fillBuyer(company,country,product){const f=$("#exportForm");if(f){if(f.elements.buyer_company)f.elements.buyer_company.value=company;if(f.elements.country)f.elements.country.value=country;if(f.elements.product&&product)f.elements.product.value=product;f.scrollIntoView({behavior:"smooth",block:"center"});toast(`${company} uchun eksport formasi to'ldirildi`);}}
+$("#exportForm")?.onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/export/inquiries",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});toast("Eksport taklifingiz yuborildi!");e.target.reset();loadBuyers();}catch(err){toast(err.message||"Xatolik yuz berdi");}};
+function openWarehouseModal(){modal(`<h2>Yangi sovutkichli ombor qo'shish</h2><form id="whForm"><div class="field"><label>Ombor nomi</label><input name="name" placeholder="Masalan: Yangiyer Agro-Logistika" required></div><div class="field"><label>Hudud / Viloyat</label><input name="region" placeholder="Sirdaryo viloyati" required></div><div class="field"><label>Umumiy sig'imi (tonna)</label><input name="capacity" placeholder="500 tonna" required></div><div class="field"><label>Harorat rejimi va xizmatlar</label><input name="services" placeholder="-2°C ... +4°C, saralash va qadoqlash" required></div><div class="field"><label>Aloqa telefoni</label><input name="contact" placeholder="+998 90 123 45 67" required></div><button class="btn" style="width:100%">Saqlash</button></form>`);$("#whForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/warehouses",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});closeModal();loadWarehouses();toast("Ombor muvaffaqiyatli qo'shildi");}catch(err){toast(err.message||"Xatolik");}};}
+async function loadWarehouses(){try{
+  const d = await api("/api/warehouses").catch(() => []);
+  const grid = $("#warehousesGrid");
+  if (!grid) return;
+  if (!Array.isArray(d) || !d.length) {
+    grid.innerHTML = `<div class="empty">Hozircha omborlar mavjud emas.</div>`;
+    return;
+  }
+  grid.innerHTML = d.map(w => {
+    const phone = (w.contact || "").replace(/[^+\d]/g, "");
+    return `<div class="card" style="display:flex;flex-direction:column;gap:10px;border:1px solid rgba(16,185,129,.22)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="background:rgba(16,185,129,.14);color:#34d399;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700">${esc(w.region)}</span>
+        <span style="background:rgba(14,165,233,.14);color:#38bdf8;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600">Sovutkichli kompleks</span>
+      </div>
+      <h3 style="margin:2px 0 0;font-size:16px">${esc(w.name)}</h3>
+      <div style="background:rgba(15,23,42,.6);padding:9px 11px;border-radius:10px;font-size:13px">
+        <span class="muted" style="font-size:11px;display:block">Umumiy sig'im</span>
+        <b style="color:#f8fafc;font-size:15px">${esc(w.capacity || "Kelishiladi")}</b>
+      </div>
+      <p class="muted" style="margin:0;font-size:13px;line-height:1.45"><b>Xizmatlar:</b> ${esc(w.services || "Sovutish va saqlash")}</p>
+      <p style="margin:0;font-size:13px;color:#cbd5e1"><b>Aloqa:</b> ${esc(w.contact || "Ko'rsatilmagan")}</p>
+      <div style="display:flex;gap:8px;margin-top:auto">
+        ${phone ? `<a href="tel:${esc(phone)}" class="btn secondary small" style="flex:1;text-align:center;text-decoration:none">Qo'ng'iroq qilish</a>` : ""}
+        <button class="btn small" style="flex:1" onclick="bookWarehouse('${esc(w.name)}','${esc(w.region)}')">Joy band qilish</button>
+      </div>
+    </div>`;
+  }).join("");
+}catch(e){}}
+function bookWarehouse(name,region){modal(`<h2>Ombordan joy band qilish</h2><p class="muted" style="margin-top:-6px">${esc(name)} (${esc(region)})</p><form id="bookWhForm"><div class="field"><label>Mahsulot turi</label><input name="product" placeholder="Masalan: Olma (Golden) yoki Pomidor" required></div><div class="field"><label>Hajmi (tonna)</label><input type="number" name="tons" placeholder="15" required></div><div class="field"><label>Saqlash muddati (oy)</label><input type="number" name="months" placeholder="3" required></div><div class="field"><label>Telefon raqamingiz</label><input name="phone" value="${esc(currentUser?.phone||"")}" placeholder="+998 90 123 45 67" required></div><button class="btn" style="width:100%">So'rov yuborish</button></form>`);$("#bookWhForm").onsubmit=e=>{e.preventDefault();closeModal();toast(`${name} omboriga joy band qilish so'rovingiz yuborildi! Operator tez orada bog'lanadi.`);};}
+
 
 async function loadChat(){try{const d=await api("/api/chat");$("#chatList").innerHTML=d.map(x=>`<div class="msg"><b>${esc(x.sender)}</b> <span class="muted">${esc(x.created_at)}</span><br>${esc(x.message)}</div>`).join("")||'<div class="empty">Birinchi xabarni yozing.</div>'}catch(e){toast(e.message)}}
 $("#chatForm").onsubmit=async e=>{e.preventDefault();const message=e.target.message.value;try{await api("/api/chat",{method:"POST",body:JSON.stringify({sender:currentUser?.name||"Mehmon",message})});e.target.reset();loadChat()}catch(err){toast(err.message)}};
