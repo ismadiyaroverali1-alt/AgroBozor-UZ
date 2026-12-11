@@ -400,10 +400,42 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.85;fill:none;strok
     </div>
   </section>
 </main>
-</div>
+</div>A
 
 <div id="modalRoot"></div>
 <div id="toast" class="toast hidden"></div>
 <script src="/app.js"></script>
+ <script>
+document.addEventListener("DOMContentLoaded", () => {
+ const ytUrl = "https://youtu.be/tVcmu-7Fbo0?si=vGuFJTR2YhwGvjYN";
+
+
+  const observer = new MutationObserver(() => {
+    const dropdown = document.querySelector(".dropdown");
+    if (dropdown && !dropdown.querySelector("#ytGuideBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "ytGuideBtn";
+      btn.type = "button";
+      btn.innerHTML = `
+        <svg viewBox="0 0 24 24" style="color:#ef4444">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        Qo'llanma (YouTube)
+      `;
+      btn.onclick = () => window.open(ytUrl, "_blank");
+
+      const logoutBtn = dropdown.querySelector(".danger");
+      if (logoutBtn) {
+        dropdown.insertBefore(btn, logoutBtn);
+      } else {
+        dropdown.appendChild(btn);
+      }
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+</script>
+
 </body>
 </html>
