@@ -4,19 +4,24 @@ const cors = require("cors");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const Database = require("better-sqlite3");
+const Database = require("libsql");
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "dev-only-change-this-secret";
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
-const db = new Database(path.join(__dirname, "agrobozor.db"));
+const db = process.env.TURSO_DATABASE_URL
+  ? new Database(process.env.TURSO_DATABASE_URL, { authToken: process.env.TURSO_AUTH_TOKEN })
+  : new Database(path.join(__dirname, "agrobozor.db"));
+
+
 
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-db.pragma("journal_mode = WAL");
+try { db.pragma("journal_mode = WAL"); } catch {}
+
 db.pragma("foreign_keys = OFF");
 
 db.exec(`
@@ -279,7 +284,11 @@ app.patch("/api/auth/password", auth, async (req, res) => {
   res.json({ ok: true });
 });
 
-app.get("/api/me", auth, (req, res) => res.json({ user: req.user }));
+app.get("/api/me", auth, (req, res) => {
+  const u = db.prepare("SELECT id, name, email, role, region, phone, company, specialty, avatar FROM users WHERE email = ? OR id = ?").get(req.user.email || "", req.user.id || 0);
+  res.json({ user: u || req.user });
+});
+
 
 app.get("/api/listings", (req, res) => {
   const q = `%${String(req.query.q || "").trim()}%`;
