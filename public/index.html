@@ -479,5 +479,21 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+<script>
+  const s1 = document.createElement("script");
+  s1.src = "https://gstatic.com" + "/firebasejs/10.14.1/firebase-app-compat.js";
+  s1.onload = () => {
+    const s2 = document.createElement("script");
+    s2.src = "https://gstatic.com" + "/firebasejs/10.14.1/firebase-auth-compat.js";
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+</script>
+
+ 
+  document.head.appendChild(s1);
+</script>
+
+
 </body>
 </html>
