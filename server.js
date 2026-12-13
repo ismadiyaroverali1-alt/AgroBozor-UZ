@@ -258,8 +258,10 @@ app.post("/api/auth/login", async (req, res) => {
   const userRow = db.prepare("SELECT * FROM users WHERE email = ?").get(String(email || "").toLowerCase().trim());
   if (!userRow || !(await bcrypt.compare(String(password || ""), userRow.password_hash)))
     return res.status(401).json({ error: "Email yoki parol noto'g'ri." });
-  const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region || "", phone: userRow.phone || "", company: userRow.company || "", specialty: userRow.specialty || "" };
-  res.json({ token: jwt.sign(user, JWT_SECRET, { expiresIn: "7d" }), user });
+   const tokenUser = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role };
+  const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region || "", phone: userRow.phone || "", company: userRow.company || "", specialty: userRow.specialty || "", avatar: userRow.avatar || "" };
+  res.json({ token: jwt.sign(tokenUser, JWT_SECRET, { expiresIn: "7d" }), user });
+
 });
 app.patch("/api/auth/profile", auth, (req, res) => {
   const { name, phone = "", company = "", region = "", specialty = "", avatar = "" } = req.body || {};
