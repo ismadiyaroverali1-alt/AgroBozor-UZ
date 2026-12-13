@@ -263,6 +263,31 @@ app.post("/api/auth/login", async (req, res) => {
   res.json({ token: jwt.sign(tokenUser, JWT_SECRET, { expiresIn: "7d" }), user });
 
 });
+app.post("/api/auth/google", (req, res) => {
+  const { email, name, avatar } = req.body || {};
+  if (!email) return res.status(400).json({ error: "Google email topilmadi" });
+  const cleanEmail = String(email).trim().toLowerCase();
+  let userRow = db.prepare("SELECT * FROM users WHERE email = ?").get(cleanEmail);
+  if (!userRow) {
+    const fakeHash = bcrypt.hashSync(Math.random().toString(36) + Date.now(), 10);
+    const info = db.prepare("INSERT INTO users (name, email, password_hash, role, region, avatar) VALUES (?, ?, ?, ?, ?, ?)").run(
+      String(name || cleanEmail.split("@")[0]).trim(),
+      cleanEmail,
+      fakeHash,
+      "farmer",
+      "O'zbekiston",
+      String(avatar || "")
+    );
+    userRow = db.prepare("SELECT * FROM users WHERE id = ?").get(info.lastInsertRowid);
+  } else if (avatar && !userRow.avatar) {
+    db.prepare("UPDATE users SET avatar = ? WHERE id = ?").run(String(avatar), userRow.id);
+    userRow.avatar = String(avatar);
+  }
+  const tokenUser = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role };
+  const user = { id: userRow.id, name: userRow.name, email: userRow.email, role: userRow.role, region: userRow.region || "", phone: userRow.phone || "", company: userRow.company || "", specialty: userRow.specialty || "", avatar: userRow.avatar || "" };
+  res.json({ token: jwt.sign(tokenUser, JWT_SECRET, { expiresIn: "7d" }), user });
+});
+
 app.patch("/api/auth/profile", auth, (req, res) => {
   const { name, phone = "", company = "", region = "", specialty = "", avatar = "" } = req.body || {};
   if (!name || String(name).trim().length < 2) return res.status(400).json({ error: "Ism kamida 2 ta harf bo'lsin." });
