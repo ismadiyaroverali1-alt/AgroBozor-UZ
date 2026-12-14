@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS listings (
   description TEXT DEFAULT '',
   status TEXT DEFAULT 'Faol',
     image TEXT DEFAULT '',
+    delivery TEXT DEFAULT 'Kelishilgan holda',
+    packaging TEXT DEFAULT 'Yashik / Qop',
+    has_cert INTEGER DEFAULT 0,
 
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY(user_id) REFERENCES users(id)
@@ -108,8 +111,8 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 `);
-["image TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "grade TEXT DEFAULT '1-nav'", "min_order REAL DEFAULT 100"].forEach(col => {
-  try { db.exec(`ALTER TABLE listings ADD COLUMN ${col}`); } catch {}
+["image TEXT DEFAULT ''", "phone TEXT DEFAULT ''", "grade TEXT DEFAULT '1-nav'", "min_order REAL DEFAULT 100", "delivery TEXT DEFAULT 'Kelishilgan holda'", "packaging TEXT DEFAULT 'Yashik / Qop'", "has_cert INTEGER DEFAULT 0"].forEach(col => {
+ try { db.exec(`ALTER TABLE listings ADD COLUMN ${col}`); } catch {}
 });
 
 const count = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;
@@ -334,16 +337,20 @@ app.post("/api/listings", (req, res) => {
       }
     } catch {}
   }
-  const { product, category, quantity, unit, price, region, description, farmer, phone, grade, min_order, image } = req.body || {};
+  const { product, category, quantity, unit, price, region, description, farmer, phone, grade, min_order, image, delivery, packaging, has_cert } = req.body || {};
   const qty = cleanNumber(quantity), cost = cleanNumber(price);
   if (!product || !qty || !cost) return res.status(400).json({ error: "Mahsulot, miqdor va narxni to'g'ri kiriting." });
   const farmerName = (farmer || u?.company || u?.name || "Fermer xo'jaligi").trim();
   const phoneVal = (phone || u?.phone || "").trim();
   const gradeVal = (grade || "1-nav").trim();
   const minOrd = cleanNumber(min_order) || 100;
-  const r = db.prepare("INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order,image) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .run(u?.id || null, farmerName, product.trim(), category || "Meva-sabzavot", qty, unit || "kg", cost, region || u?.region || "O'zbekiston", (description || "").trim(), phoneVal, gradeVal, minOrd, image || "");
+  const delivVal = (delivery || "Kelishilgan holda").trim();
+  const packVal = (packaging || "Yashik / Qop").trim();
+  const certVal = has_cert ? 1 : 0;
+  const r = db.prepare("INSERT INTO listings(user_id,farmer,product,category,quantity,unit,price,region,description,phone,grade,min_order,image,delivery,packaging,has_cert) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(u?.id || null, farmerName, product.trim(), category || "Meva-sabzavot", qty, unit || "kg", cost, region || u?.region || "O'zbekiston", (description || "").trim(), phoneVal, gradeVal, minOrd, image || "", delivVal, packVal, certVal);
   res.status(201).json(db.prepare("SELECT * FROM listings WHERE id=?").get(r.lastInsertRowid));
+
 });
 
 
