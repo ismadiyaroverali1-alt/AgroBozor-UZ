@@ -251,10 +251,19 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.85;fill:none;strok
       </div>
 
       <div class="user">
-        <div class="avatar" id="avatar">A</div>
+       <div class="avatar" id="avatar" onclick="toggleAccountMenu()" style="cursor:pointer;" title="Akkauntlar">A</div>
+
         <span id="userLabel">Mehmon rejimi</span>
         <button class="btn small" id="authBtn">Kirish</button>
       </div>
+           <div id="accountSwitcherMenu" style="display:none; position:absolute; right:16px; top:60px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.12); width:260px; z-index:9999; padding:10px;">
+          <div id="savedAccountsList"></div>
+          <hr style="margin:8px 0; border:none; border-top:1px solid #eee;">
+          <button type="button" onclick="addNewAccount()" style="width:100%; text-align:left; padding:10px; border:none; background:#f0fdf4; color:#15803d; font-weight:600; border-radius:8px; cursor:pointer;">
+            ➕ Yangi akkaunt qo'shish
+          </button>
+        </div>
+   
     </header>
 
     <main class="content">
