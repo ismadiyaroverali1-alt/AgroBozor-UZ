@@ -58,6 +58,10 @@ function updateUser(){
           <button onclick="closeUserMenu();openSettingsModal('security')"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Maxfiylik va parol</button>
           <button onclick="closeUserMenu();openNotificationsModal()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Bildirishnomalar <span style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.16);color:#34d399;padding:1px 6px;border-radius:4px">Faol</span></button>
           <button onclick="closeUserMenu();showPage('ai')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> AgroAI yordam markazi</button>
+          <div style="height:1px;background:#1e293b;margin:5px 0"></div>
+          <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;">Akkauntlar</div>
+          ${renderSavedAccounts()}
+          <button onclick="closeUserMenu();openAuthModal()" style="color:#10b981;font-weight:600;">➕ Yangi akkaunt qo'shish</button>
 
           <div style="height:1px;background:#1e293b;margin:5px 0"></div>
           <button class="danger" onclick="closeUserMenu();logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Hisobdan chiqish</button>
@@ -242,8 +246,13 @@ function openAuthModal(defaultMode="login"){
     try {
       const d = await api("/api/auth/" + (mode === "register" ? "register" : "login"), { method: "POST", body: JSON.stringify(f) });
       token = d.token; currentUser = d.user;
-      localStorage.setItem("agro_token", token);
-      localStorage.setItem("agro_user", JSON.stringify(currentUser));
+   
+      
+    localStorage.setItem("agro_token", token);
+localStorage.setItem("agro_user", JSON.stringify(currentUser));
+saveAccountToList(token, currentUser);
+
+  
       updateUser(); closeModal();
       toast("Xush kelibsiz, " + currentUser.name + "!");
     } catch (err) { toast(err.message); }
@@ -666,6 +675,8 @@ async function saveProfileNow() {
     token = d.token; currentUser = d.user;
     localStorage.setItem("agro_token", token);
     localStorage.setItem("agro_user", JSON.stringify(currentUser));
+    saveAccountToList(token, currentUser);
+
     updateUser(); closeModal(); loadProfilePage();
     toast("Profil ma'lumotlari va rasm saqlandi!");
   } catch (err) {
@@ -780,6 +791,8 @@ async function loginWithGoogle() {
     currentUser = data.user;
     localStorage.setItem("agro_token", token);
     localStorage.setItem("agro_user", JSON.stringify(currentUser));
+    saveAccountToList(token, currentUser);
+
     closeModal();
     updateUser();
     toast("Google orqali muvaffaqiyatli kirdingiz!");
@@ -788,3 +801,37 @@ async function loginWithGoogle() {
   }
 }
 
+// === MULTI-ACCOUNT SWITCHER ===
+function getSavedAccounts() {
+  try { return JSON.parse(localStorage.getItem("agro_saved_accounts") || "[]"); }
+  catch (e) { return []; }
+}
+
+function saveAccountToList(tk, usr) {
+  if (!tk || !usr) return;
+  let list = getSavedAccounts().filter(a => a.user.email !== usr.email && a.user.id !== usr.id);
+  list.unshift({ token: tk, user: usr });
+  localStorage.setItem("agro_saved_accounts", JSON.stringify(list));
+}
+
+function switchAccount(idx) {
+  const acc = getSavedAccounts()[idx];
+  if (!acc) return;
+  token = acc.token;
+  currentUser = acc.user;
+  localStorage.setItem("agro_token", token);
+  localStorage.setItem("agro_user", JSON.stringify(currentUser));
+  closeUserMenu();
+  updateUser();
+  toast("Akkaunt almashtirildi: " + currentUser.name);
+}
+
+function renderSavedAccounts() {
+  const list = getSavedAccounts();
+  return list.map((acc, i) => {
+    const isAct = currentUser && (acc.user.email === currentUser.email);
+    return `<button onclick="switchAccount(${i})" style="display:flex;justify-content:space-between;align-items:center;${isAct ? 'background:rgba(16,185,129,0.12);color:#10b981;' : ''}">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isAct ? '● ' : ''}${esc(acc.user.name || acc.user.email)}</span>
+    </button>`;
+  }).join("");
+}
