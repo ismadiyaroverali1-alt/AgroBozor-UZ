@@ -282,6 +282,10 @@ function openListingModal() {
         <div class="field"><label>Minimal buyurtma (kg)</label><input name="min_order" type="number" min="1" value="100" required></div>
         <div class="field"><label>Narx (so'm/kg)</label><input name="price" type="number" min="1" required placeholder="8500"></div>
         <div class="field"><label>Aloqa telefoni</label><input name="phone" required value="${esc(currentUser?.phone || "+998")}" placeholder="+998 90 123 45 67"></div>
+                <div class="field"><label>Yetkazib berish</label><select name="delivery"><option>Kelishilgan holda</option><option>O'zimiz yetkazib beramiz</option><option>Xaridor olib ketadi</option></select></div>
+        <div class="field"><label>Qadoqlash turi</label><select name="packaging"><option>Yashik (yog'och/plastik)</option><option>Qop (25-50 kg)</option><option>Eksport karobka</option><option>Qopsiz (sochilgan)</option></select></div>
+        <div class="field" style="grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px;"><input type="checkbox" id="hasCertCheck" name="has_cert" value="1" style="width:18px;height:18px;accent-color:#10b981;"><label for="hasCertCheck" style="margin:0;cursor:pointer;color:#34d399;font-weight:600;">✅ Fitokarantin / Eksport sertifikati mavjud</label></div>
+
       </div>
   <div class="field"><label>Mahsulot rasmi (ixtiyoriy)</label><input type="file" id="listingImgInput" accept="image/*" onchange="previewListingImg(this)"><div id="listingImgPreview" style="margin-top:8px"></div></div>
 
@@ -298,6 +302,8 @@ function openListingModal() {
     btn.textContent = "Yuklanmoqda...";
     try {
       const fd = Object.fromEntries(new FormData(e.target));
+            fd.has_cert = $("#hasCertCheck")?.checked ? 1 : 0;
+
       const file = $("#listingImgInput")?.files?.[0];
       if (file) {
         fd.image = await new Promise((resolve) => {
@@ -386,6 +392,12 @@ function tableListings(d) {
         <div style="font-size:16px;font-weight:600;color:#f8fafc;line-height:1.3">${esc(x.product)}</div>
         <div style="font-size:19px;font-weight:800;color:#10b981">${Number(x.price).toLocaleString()} <span style="font-size:13px;font-weight:500;color:#94a3b8">so'm / ${esc(x.unit || "kg")}</span></div>
         <div class="muted" style="font-size:12px;line-height:1.4">${esc(x.description || "Ulgurji savdo uchun tayyor mahsulot")}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin:2px 0;">
+          ${x.has_cert ? '<span style="font-size:10.5px;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:2px 7px;border-radius:6px;font-weight:600;">✅ Sertifikatli</span>' : ''}
+          ${x.delivery ? `<span style="font-size:10.5px;background:rgba(59,130,246,0.12);color:#93c5fd;padding:2px 7px;border-radius:6px;">🚚 ${esc(x.delivery)}</span>` : ''}
+          ${x.packaging ? `<span style="font-size:10.5px;background:rgba(148,163,184,0.12);color:#cbd5e1;padding:2px 7px;border-radius:6px;">📦 ${esc(x.packaging)}</span>` : ''}
+        </div>
+
         <div style="margin-top:auto;padding-top:10px;border-top:1px solid #1e293b;font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center">
           <span>${esc(x.region)}</span>
           <span>Min: ${Number(x.min_order || 100)} ${esc(x.unit || "kg")}</span>
