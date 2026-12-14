@@ -37,14 +37,20 @@ function updateUser(){
           <svg viewBox="0 0 24 24" style="width:14px;height:14px;color:#94a3b8"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div id="userDropdown" class="dropdown hidden" style="width:275px">
-          <div class="drop-head" style="display:flex;align-items:center;gap:10px;padding:12px">
+                 <div class="drop-head" onclick="toggleAccAccordion(event)" style="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;user-select:none;">
             <div class="avatar" style="width:38px;height:38px;font-size:14px;flex-shrink:0">${avHtml}</div>
-            <div style="min-width:0">
+            <div style="min-width:0;flex:1">
               <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.name)}</b>
               <small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(currentUser.company || currentUser.email)}</small>
-              <span style="display:inline-block;margin-top:4px;font-size:10px;color:#34d399;background:rgba(16,185,129,0.12);padding:2px 6px;border-radius:4px;font-weight:600">${esc(currentUser.region || "O'zbekiston")} · ${roleName}</span>
+              <span style="display:inline-block;margin-top:4px;font-size:10px;color:#34d399;background:rgba(16,185,129,0.12);padding:2px 6px;border-radius:4px;font-weight:700">${roleName}</span>
             </div>
+            <svg id="accArrowIcon" viewBox="0 0 24 24" style="width:18px;height:18px;color:#94a3b8;flex-shrink:0;transition:transform 0.25s ease;"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
+          <div id="accAccordionBody" style="display:none;background:rgba(15,23,42,0.55);border-top:1px solid #1e293b;border-bottom:1px solid #1e293b;padding:6px;">
+            ${renderSavedAccounts()}
+            <button onclick="closeUserMenu();openAuthModal()" style="color:#10b981;font-weight:600;margin-top:2px;">➕ Yangi akkaunt qo'shish</button>
+          </div>
+
 
           <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px">Boshqaruv</div>
                  <button onclick="closeUserMenu();showPage('profile')"><svg viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg> Shaxsiy kabinet</button>
@@ -58,11 +64,7 @@ function updateUser(){
           <button onclick="closeUserMenu();openSettingsModal('security')"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Maxfiylik va parol</button>
           <button onclick="closeUserMenu();openNotificationsModal()"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Bildirishnomalar <span style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.16);color:#34d399;padding:1px 6px;border-radius:4px">Faol</span></button>
           <button onclick="closeUserMenu();showPage('ai')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> AgroAI yordam markazi</button>
-          <div style="height:1px;background:#1e293b;margin:5px 0"></div>
-          <div style="padding:4px 12px 2px;font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase;">Akkauntlar</div>
-          ${renderSavedAccounts()}
-          <button onclick="closeUserMenu();openAuthModal()" style="color:#10b981;font-weight:600;">➕ Yangi akkaunt qo'shish</button>
-
+       
           <div style="height:1px;background:#1e293b;margin:5px 0"></div>
           <button class="danger" onclick="closeUserMenu();logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Hisobdan chiqish</button>
         </div>
@@ -834,4 +836,13 @@ function renderSavedAccounts() {
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isAct ? '● ' : ''}${esc(acc.user.name || acc.user.email)}</span>
     </button>`;
   }).join("");
+}
+function toggleAccAccordion(e) {
+  if (e) e.stopPropagation();
+  const body = document.getElementById("accAccordionBody");
+  const arrow = document.getElementById("accArrowIcon");
+  if (!body) return;
+  const isOpen = body.style.display === "block";
+  body.style.display = isOpen ? "none" : "block";
+  if (arrow) arrow.style.transform = isOpen ? "rotate(0deg)" : "rotate(180deg)";
 }
